@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>學華語 — Belajar Mandarin</title>
+<meta name="claude:search" content="A Duolingo-style app for practising Mandarin with Traditional Chinese characters and pinyin, with explanations in Indonesian or English. Each lesson has four stages (vocabulary, sentences and dialog, reading, speaking with tone feedback) plus a flashcard deck. Colourful lesson cards, lantern illustration, sounds and vibration on answers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff7f2,#130e10);--ink:light-dark(#22161a,#f6ecec);--mute:light-dark(#7a6a6d,#b6a7aa);
+--red:light-dark(#d62f35,#e84a50);--red2:light-dark(#a3191f,#a8282e);--redsoft:light-dark(#ffe6e4,#3d1b1e);
+--line:light-dark(#efdcd6,#33272a);--card:light-dark(#ffffff,#1e1619);--soft:light-dark(#fbeee8,#251b1e);
+--ok:light-dark(#0e9f6e,#34c48f);--ok2:light-dark(#0a7a54,#1f8f66);--oksoft:light-dark(#dcf7ea,#12301f);--bad:light-dark(#d93a2b,#ff6b5c);--bad2:light-dark(#a82618,#c0392b);--badsoft:light-dark(#fde5e1,#3b1a17);
+--gold:#f5b800;--gold2:#c08a00;
+--t1:light-dark(#d9262c,#ff6b6b);--t2:light-dark(#d97706,#ffb347);--t3:light-dark(#15803d,#4ade80);--t4:light-dark(#1d4ed8,#7cb0ff);--t5:light-dark(#7a7a7a,#a0a0a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hz{font-family:"Noto Serif TC","Noto Sans TC",serif;font-weight:600}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px}
+.press{transition:transform .08s,box-shadow .08s}
+.press:active:not(:disabled){transform:translateY(3px)}
+.top{background:var(--red);color:#fff;position:relative;overflow:hidden}
+.bar1{display:flex;align-items:center;gap:10px;min-height:62px;flex-wrap:wrap;position:relative;z-index:2}
+.logo{font:900 28px/1 "Noto Serif TC",serif;margin:0;display:flex;align-items:baseline;gap:8px}
+.logo small{font:800 13px Nunito,sans-serif;opacity:.85}
+.stats{margin-inline-start:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.18);border-radius:999px;padding:6px 12px;font-weight:900;min-height:40px;border:0;color:#fff}
+.pill svg{width:20px;height:20px}
+.lang{display:inline-flex;background:rgba(0,0,0,.18);border-radius:999px;padding:3px}
+.lang button{border:0;background:none;color:#fff;font-weight:900;border-radius:999px;padding:6px 12px;min-height:34px;opacity:.75}
+.lang button[aria-pressed=true]{background:#fff;color:var(--red);opacity:1}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:12px;align-items:end;padding:10px 0 0;position:relative;z-index:2}
+.hero h2{font-size:clamp(28px,5.4vw,46px);line-height:1.05;margin:0 0 8px;font-weight:900}
+.hero p{margin:0 0 12px;opacity:.92;font-weight:700}
+.goal{height:14px;background:rgba(0,0,0,.2);border-radius:9px;overflow:hidden;max-width:380px}
+.goal i{display:block;height:100%;background:var(--gold);border-radius:9px;transition:width .5s}
+.cont{margin:16px 0 22px;border:0;border-radius:18px;background:#fff;color:#c4252b;font-weight:900;font-size:17px;padding:14px 20px;min-height:54px;box-shadow:0 5px 0 rgba(0,0,0,.25);display:inline-flex;gap:10px;align-items:center;max-width:100%;text-align:start}
+.cont .hz{font-size:22px}
+.art{align-self:stretch;display:flex;align-items:flex-end;justify-content:center}
+.art svg{width:100%;max-width:300px;height:auto;display:block}
+.sway{transform-origin:50% 0;transform-box:fill-box;animation:sway 4s ease-in-out infinite}
+.sway.b{animation-delay:-2s;animation-duration:5s}
+@keyframes sway{50%{transform:rotate(4deg)}}
+@media(max-width:560px){.hero{grid-template-columns:minmax(0,1fr) 112px}.hero h2{font-size:28px}.cont{font-size:15px;padding:12px 14px}.logo small{display:none}}
+.wave{display:block;width:100%;height:28px;color:var(--bg)}
+main{padding:6px 0 90px}
+.view[hidden]{display:none}
+.lgrid{display:grid;gap:14px;margin-top:14px}
+.lcard{border-radius:24px;background:var(--card);border:2px solid var(--line);overflow:hidden;box-shadow:0 6px 0 var(--line)}
+.lh{display:flex;align-items:center;gap:14px;width:100%;border:0;background:var(--c);color:#fff;padding:14px 16px;text-align:start;height:112px}
+.lh .ic{width:58px;height:58px;border-radius:18px;background:rgba(255,255,255,.2);display:grid;place-items:center;font:900 32px "Noto Serif TC",serif;flex:none;box-shadow:inset 0 -4px 0 rgba(0,0,0,.15)}
+.lh b{font-size:20px;display:block;line-height:1.15}
+.lh .tx{flex:1;min-width:0}.lh span.s{display:block;font-weight:700;opacity:.92;font-size:14px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lh span.s.h{font-size:16px;opacity:1}.lcard.open .lh{height:auto;min-height:112px}.lcard.open .lh span.s{white-space:normal;overflow:visible}.lh span.s.n{font-size:13px;opacity:.8}
+.lh .pr{margin-inline-start:auto;display:flex;align-items:center;gap:10px;flex:none}
+.ring{--p:0;width:48px;height:48px;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p)*1%),rgba(255,255,255,.28) 0);display:grid;place-items:center;font-weight:900;font-size:12px}
+.ring i{width:38px;height:38px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-style:normal}
+.chev{transition:transform .2s;width:22px;height:22px}
+.lcard.open .chev{transform:rotate(180deg)}
+.lbody{display:none;padding:16px}
+.lcard.open .lbody{display:block}
+.stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.stages.s6{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:640px){.stages{grid-template-columns:repeat(6,minmax(0,1fr))}.stages .stg{grid-column:span 2}.stages:not(.s6) .stg:nth-child(4){grid-column:2/span 2}}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:99;background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:14px;font-weight:700;font-size:14px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.3)}.gcard.intro .hz{font-size:inherit;line-height:inherit}.gcard .exh{font-size:26px;line-height:1.5}.gcard.intro .pt.hz{font-size:28px;line-height:1.3}.tkey{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:12px;font-size:12px;font-weight:700;opacity:.8}.tkey i{font-style:normal;margin-inline-end:3px}.gcard .m{font-size:17px;font-weight:800}.gcard .pt{font-weight:800;color:var(--c,#c0392b);margin:2px 0 8px}.gcard .ex{margin-top:12px;padding:12px;border-radius:14px;background:rgba(0,0,0,.04)}.gq{font-size:24px;line-height:1.7;margin:8px 0 14px}.gq u{text-decoration:none;display:inline-block;min-width:2.2em;border-bottom:3px solid currentColor;text-align:center}
+.bigplay{display:flex;gap:14px;justify-content:center;align-items:center;margin:10px 0 22px}.bigplay .spk{width:96px;height:96px;border-radius:28px}.bigplay .spk svg{width:46px;height:46px}.bigplay .spk.slow{width:64px;height:64px;border-radius:20px}
+.tseq{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}.tseq span{display:flex;flex-direction:column;align-items:center;font-weight:900;font-size:18px}.tseq svg{width:44px;height:30px}
+.stg{border:2px solid var(--line);border-bottom-width:5px;border-radius:20px;background:var(--card);padding:14px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:132px;transition:transform .08s}
+.stg:active{transform:translateY(3px)}
+.stg .bub{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font:900 28px "Noto Serif TC",serif;color:#fff;background:var(--c);box-shadow:0 5px 0 color-mix(in srgb,var(--c) 65%,#000);position:relative}
+.stg.done .bub{background:var(--gold);box-shadow:0 5px 0 var(--gold2);color:#3b2a00}
+.stg .bub svg.star{position:absolute;right:-6px;top:-6px;width:24px;height:24px}
+.stg b{font-size:14px;line-height:1.2;text-align:center}
+.stg small{font-size:12px;color:var(--mute);font-weight:700}
+.flashbtn{margin-top:12px;width:100%;display:flex;align-items:center;gap:12px;border:2px dashed var(--c);background:color-mix(in srgb,var(--c) 9%,transparent);border-radius:18px;padding:12px 16px;min-height:60px;font-weight:900;text-align:start;font-size:17px}
+.flashbtn .stack{position:relative;width:44px;height:40px;flex:none}
+.flashbtn .stack i{position:absolute;inset:4px 6px;border-radius:7px;background:var(--c);opacity:.35;transform:rotate(-8deg)}
+.flashbtn .stack i+i{opacity:.65;transform:rotate(5deg)}
+.flashbtn .stack i+i+i{opacity:1;transform:none;display:grid;place-items:center;color:#fff;font:900 18px "Noto Serif TC",serif;font-style:normal}
+.flashbtn small{display:block;color:var(--mute);font-weight:700;font-size:13px}
+.search{width:100%;font-size:16px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:48px;flex:1 1 240px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+select{font:inherit;font-size:16px;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:48px}
+.vlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.vcard{display:flex;gap:12px;align-items:center;border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;padding:10px 12px;background:var(--card);text-align:start;width:100%}
+.vcard .hz{font-size:28px;line-height:1.1}
+.vcard small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+.vcard .p{font-size:14px;color:var(--red);font-weight:800}
+#session{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column}
+#session[hidden]{display:none}
+.stop{display:flex;align-items:center;gap:12px;padding:12px 16px;max-width:820px;width:100%;margin:0 auto}
+.x{background:none;border:0;width:44px;height:44px;border-radius:12px;font-size:26px;color:var(--mute)}
+.pbar{flex:1;height:18px;background:var(--line);border-radius:9px;overflow:hidden}
+.pbar i{display:block;height:100%;background:linear-gradient(var(--ok),var(--ok2));border-radius:9px;transition:width .35s;box-shadow:inset 0 4px 0 rgba(255,255,255,.3)}
+.combo{font-weight:900;color:var(--t2);min-width:44px;text-align:end}
+.stage{flex:1;overflow:auto;padding:8px 16px 24px;max-width:820px;width:100%;margin:0 auto}
+.q{font-size:22px;font-weight:900;margin:8px 0 16px}
+.prompt{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.prompt .hz{font-size:clamp(44px,11vw,70px);line-height:1.1}
+.prompt .hz.s{font-size:clamp(26px,6vw,38px)}
+.py{color:var(--mute);font-weight:800;font-size:17px}
+.spk{width:54px;height:54px;border-radius:16px;border:0;background:#1d8fe0;color:#fff;display:grid;place-items:center;box-shadow:0 4px 0 #136aa8;flex:none;transition:transform .08s}
+.spk:active{transform:translateY(3px)}
+.spk.slow{background:var(--card);color:#1d8fe0;box-shadow:0 4px 0 var(--line);border:2px solid var(--line);width:46px;height:46px}
+.spk svg{width:26px;height:26px}
+.opts{display:grid;gap:10px}
+.opts.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt{border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;background:var(--card);padding:14px;text-align:start;font-weight:800;min-height:60px;font-size:17px;transition:transform .08s,border-color .15s,background .15s}
+.opt:active:not(:disabled){transform:translateY(3px)}
+.opt .hz{font-size:32px}
+.opt[aria-pressed=true]{border-color:#1d8fe0;background:color-mix(in srgb,#1d8fe0 12%,var(--card))}
+.opt.good{border-color:var(--ok);background:var(--oksoft)}
+.opt.bad{border-color:var(--bad);background:var(--badsoft)}
+.opt:disabled{cursor:default}
+.ans{min-height:76px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;padding:8px 0;margin-bottom:18px;align-items:flex-start}
+.tiles{display:flex;flex-wrap:wrap;gap:8px}
+.tile{border:2px solid var(--line);border-bottom-width:5px;background:var(--card);border-radius:14px;padding:8px 12px;font-size:24px;min-height:54px;min-width:50px;transition:transform .08s}
+.tile:active{transform:translateY(3px)}
+.tile small{display:block;font:800 12px Nunito,sans-serif;color:var(--mute)}
+.tile.used{visibility:hidden}
+.foot{border-top:2px solid var(--line);padding:14px 16px calc(14px + env(safe-area-inset-bottom));transition:background .2s}
+.foot[hidden]{display:none}
+.foot .in{max-width:820px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.foot.ok{background:var(--oksoft);border-color:var(--ok)}.foot.bad{background:var(--badsoft);border-color:var(--bad)}
+.foot.ok,.foot.bad{animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:.4}}
+.fb{flex:1 1 260px;display:flex;gap:12px;align-items:flex-start}
+.fb .badge{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none;color:#fff;font-weight:900;font-size:24px}
+.foot.ok .badge{background:var(--ok)}.foot.bad .badge{background:var(--bad)}
+.fb b{font-size:20px}.foot.ok .fb b{color:var(--ok)}.foot.bad .fb b{color:var(--bad)}
+.fb p{margin:2px 0 0;font-size:15px}
+.fbh{display:block;font-size:24px;line-height:1.35;margin-top:4px}.fbp{display:block;font-weight:800;color:var(--mute);font-size:14px}.fbm{display:block;font-weight:800;margin-top:2px}
+.go{margin-inline-start:auto;border:0;border-radius:16px;background:var(--ok);color:#fff;font-weight:900;font-size:17px;padding:14px 30px;min-height:54px;box-shadow:0 5px 0 var(--ok2);transition:transform .08s,box-shadow .08s}
+.go:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--ok2)}
+.go:disabled{background:var(--line);color:var(--mute);box-shadow:none;cursor:default}
+.go.red{background:var(--bad);box-shadow:0 5px 0 var(--bad2)}
+.ghost{border:2px solid var(--line);border-bottom-width:4px;background:var(--card);border-radius:14px;padding:10px 16px;font-weight:900;min-height:48px;transition:transform .08s}
+.ghost:active{transform:translateY(3px)}
+.card{border:2px solid var(--line);border-radius:22px;padding:18px;background:var(--card)}
+.intro .hz{font-size:clamp(70px,19vw,120px);line-height:1}
+.intro .m{font-size:22px;font-weight:900;margin-top:6px}
+.chars{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chars span{background:var(--soft);border-radius:12px;padding:6px 10px;font-size:14px;font-weight:700}
+.chars span .hz{font-size:24px;margin-inline-end:6px}
+.t1{color:var(--t1)}.t2{color:var(--t2)}.t3{color:var(--t3)}.t4{color:var(--t4)}.t5{color:var(--t5)}
+.mono .t1,.mono .t2,.mono .t3,.mono .t4,.mono .t5{color:inherit}
+.match{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.match .col{display:grid;gap:10px}
+.bubble{max-width:86%;border-radius:20px;padding:10px 14px;margin:8px 0;background:var(--card);border:2px solid var(--line);cursor:pointer}
+.bubble.b{margin-inline-start:auto;background:var(--redsoft);border-color:transparent}
+.bubble .hz{font-size:22px;line-height:1.45}
+.bubble .tr{font-size:14px;color:var(--mute);font-weight:700}
+.who{font-size:12px;font-weight:900;color:var(--red)}
+.passage{font-size:24px;line-height:1.95}
+.passage .w{border-radius:6px;cursor:pointer}
+.passage .w:hover,.passage .w.on{background:var(--redsoft)}
+.tip{position:fixed;z-index:40;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 12px;font-size:14px;max-width:260px;pointer-events:none;font-weight:700}
+.tip .hz{font-size:22px}
+.mic{width:100px;height:100px;border-radius:50%;border:0;background:var(--red);color:#fff;box-shadow:0 6px 0 var(--red2);display:grid;place-items:center;margin:8px auto}
+.mic svg{width:42px;height:42px}
+.mic.on{animation:pulse 1.2s infinite;background:var(--bad)}
+@keyframes pulse{50%{box-shadow:0 0 0 16px color-mix(in srgb,var(--bad) 25%,transparent)}}
+.syl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
+.syl div{border:2px solid var(--line);border-radius:14px;padding:6px 10px;text-align:center;min-width:64px;background:var(--card)}
+.syl .hz{font-size:30px;display:block}
+.syl svg{width:44px;height:30px;display:block;margin:2px auto}
+.syl .ok{border-color:var(--ok);background:var(--oksoft)}.syl .tone{border-color:var(--t2);background:color-mix(in srgb,var(--t2) 14%,var(--card))}.syl .miss{border-color:var(--bad);background:var(--badsoft)}
+.syl small{display:block;font-size:12px;font-weight:800}
+.heard{text-align:center;color:var(--mute);min-height:28px;font-weight:700}
+.center{text-align:center}
+.note{font-size:14px;color:var(--mute);font-weight:700}
+.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.pop{animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.07)}}
+.conf{position:fixed;top:-20px;width:10px;height:16px;border-radius:3px;z-index:50;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.fc-wrap{perspective:1200px;max-width:440px;margin:6px auto 0}
+.fc{position:relative;height:min(58vh,420px);transition:transform .5s;transform-style:preserve-3d;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;border:2px solid var(--line);border-bottom-width:7px;background:var(--card)}
+.fc .front{background:var(--c);color:#fff;border-color:transparent;box-shadow:0 7px 0 color-mix(in srgb,var(--c) 60%,#000)}
+.fc .front .hz{font-size:clamp(72px,22vw,130px);line-height:1}
+.fc .back{transform:rotateY(180deg)}
+.fc .back .hz{font-size:54px;line-height:1.1}
+.fc .back .m{font-size:24px;font-weight:900}
+.fc .hint{position:absolute;bottom:16px;font-size:13px;font-weight:800;opacity:.85}
+.fcbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:440px;margin:18px auto 0}
+.fcbtns button{border:0;border-radius:18px;padding:14px;font-weight:900;font-size:17px;min-height:58px;color:#fff;transition:transform .08s}
+.fcbtns button:active{transform:translateY(4px)}
+.fcbtns .no{background:var(--bad);box-shadow:0 5px 0 var(--bad2)}.fcbtns .yes{background:var(--ok);box-shadow:0 5px 0 var(--ok2)}
+.fcmeta{display:flex;justify-content:space-between;max-width:440px;margin:0 auto 10px;font-weight:800;color:var(--mute);flex-wrap:wrap;gap:8px}
+@media (prefers-reduced-motion:reduce){.mic.on,.sway,.shake,.pop,.foot.ok,.foot.bad,.done .big{animation:none}*{transition:none!important}.conf{display:none}}
+dialog{border:0;border-radius:24px;padding:0;max-width:460px;width:calc(100% - 32px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog .in{padding:22px}
+dialog h3{margin:0 0 12px;font-size:24px}
+.lbl{font-weight:900;margin-top:6px}
+.seg{display:flex;border:2px solid var(--line);border-radius:14px;overflow:hidden;margin:6px 0 14px}
+.seg button{flex:1;border:0;background:none;padding:10px;font-weight:900;min-height:46px}
+.seg button[aria-pressed=true]{background:var(--red);color:#fff}
+.bigchoice{display:grid;gap:12px;margin:14px 0}
+.bigchoice button{border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;background:var(--card);padding:16px;font-weight:900;font-size:19px;text-align:start;min-height:64px}
+.bigchoice small{display:block;color:var(--mute);font-weight:700;font-size:14px}
+.done{text-align:center;padding-top:24px}
+.done .big{font:900 110px/1 "Noto Serif TC",serif;color:var(--gold);text-shadow:0 6px 0 var(--gold2);animation:pop .6s}
+.kpis{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:20px 0}
+.kpis div{border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;padding:10px 18px;min-width:120px;font-weight:800;background:var(--card)}
+.kpis div:nth-child(1){border-color:var(--gold)}.kpis div:nth-child(2){border-color:var(--ok)}.kpis div:nth-child(3){border-color:#1d8fe0}
+.kpis b{display:block;font-size:30px}
+.empty{color:var(--mute);text-align:center;padding:40px 0;font-weight:700}
+.hidepy .pyh{display:none}
+.pybtn{border:2px solid var(--line);background:var(--card);border-radius:12px;font-weight:900;color:var(--mute);padding:4px 12px;min-height:40px}
+.tabs{display:flex;gap:8px;margin:6px 0 0;flex-wrap:wrap}
+.tabs button{border:2px solid var(--line);border-bottom-width:4px;background:var(--card);border-radius:14px;padding:8px 16px;font-weight:900;min-height:46px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="top">
+ <div class="wrap">
+  <div class="bar1">
+   <h1 class="logo">學華語<small data-t="brand"></small></h1>
+   <div class="stats">
+    <div class="lang" id="langTop"><button data-v="id">ID</button><button data-v="en">EN</button></div>
+    <span class="pill" title="Streak"><svg viewBox="0 0 24 24" fill="#ffd54a"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.4-5.2.2 1.8 1 2.9 2.1 3.2C11 8.5 11.2 5 12 2z"/></svg><span id="streak">0</span></span>
+    <span class="pill" title="XP"><svg viewBox="0 0 24 24" fill="#ffd54a"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.8 1.6 7L12 17.4 5.8 21l1.6-7L2 9.3l7.1-.7z"/></svg><span id="xp">0</span></span>
+    <button class="pill press" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
+   </div>
+  </div>
+  <div class="hero">
+   <div>
+    <h2 id="heroT"></h2><p id="heroP"></p>
+    <div class="goal"><i id="goalBar" style="width:0%"></i></div>
+    <button class="cont" id="contBtn" hidden></button>
+   </div>
+   <div class="art" aria-hidden="true">
+    <svg viewBox="0 0 300 200">
+     <path d="M0 6 Q150 40 300 6" stroke="#7a1015" stroke-width="3" fill="none"/>
+     <g class="sway"><line x1="80" y1="22" x2="80" y2="44" stroke="#7a1015" stroke-width="3"/><rect x="70" y="40" width="20" height="8" rx="2" fill="#f5b800"/><ellipse cx="80" cy="92" rx="44" ry="46" fill="#ff5a4f"/><path d="M80 46v92M56 50q-14 42 0 84M104 50q14 42 0 84" stroke="#b81d24" stroke-width="3" fill="none"/><rect x="70" y="136" width="20" height="8" rx="2" fill="#f5b800"/><path d="M76 144v26M80 144v32M84 144v26" stroke="#f5b800" stroke-width="2.5"/><text x="80" y="104" text-anchor="middle" font-family="Noto Serif TC,serif" font-weight="900" font-size="34" fill="#fff3c4">學</text></g>
+     <g class="sway b"><line x1="200" y1="30" x2="200" y2="56" stroke="#7a1015" stroke-width="3"/><rect x="190" y="52" width="20" height="8" rx="2" fill="#f5b800"/><ellipse cx="200" cy="98" rx="36" ry="38" fill="#ffb02e"/><path d="M200 60v76M181 64q-11 34 0 68M219 64q11 34 0 68" stroke="#d97706" stroke-width="3" fill="none"/><rect x="190" y="134" width="20" height="8" rx="2" fill="#a3191f"/><path d="M196 142v22M200 142v28M204 142v22" stroke="#a3191f" stroke-width="2.5"/><text x="200" y="109" text-anchor="middle" font-family="Noto Serif TC,serif" font-weight="900" font-size="28" fill="#7a1015">華</text></g>
+     <g class="sway"><line x1="268" y1="12" x2="268" y2="32" stroke="#7a1015" stroke-width="3"/><ellipse cx="268" cy="58" rx="22" ry="26" fill="#ff5a4f"/><text x="268" y="66" text-anchor="middle" font-family="Noto Serif TC,serif" font-weight="900" font-size="20" fill="#fff3c4">語</text></g>
+    </svg>
+   </div>
+  </div>
+ </div>
+ <svg class="wave" viewBox="0 0 400 28" preserveAspectRatio="none" aria-hidden="true"><path d="M0 28V14Q50 0 100 14T200 14T300 14T400 14V28Z" fill="currentColor"/></svg>
+</div>
+<main class="wrap">
+ <div class="tabs" role="tablist">
+  <button role="tab" data-v="learn" aria-selected="true" data-t="tabLearn"></button>
+  <button role="tab" data-v="vocab" aria-selected="false" data-t="tabVocab"></button>
+  <button role="tab" data-v="review" aria-selected="false" data-t="tabReview"></button>
+ </div>
+ <div class="view" id="v-learn"><p class="empty" id="loading">…</p></div>
+ <div class="view" id="v-vocab" hidden>
+  <div class="row"><input class="search" id="q" autocomplete="off"><select id="qL" aria-label="Lesson"></select></div>
+  <div class="vlist" id="vlist"></div>
+ </div>
+ <div class="view" id="v-review" hidden></div>
+</main>
+
+<div id="session" hidden>
+ <div class="stop"><button class="x" id="quit" aria-label="Close">✕</button><div class="pbar"><i id="pbar"></i></div><span class="combo" id="combo"></span></div>
+ <div class="stage" id="stage"></div>
+ <div class="foot" id="foot"><div class="in"><div class="fb" id="fb"></div><button class="go" id="go" disabled></button></div></div>
+</div>
+
+<dialog id="setDlg"><div class="in">
+ <h3 data-t="settings"></h3>
+ <div class="lbl" data-t="sLang"></div>
+ <div class="seg" id="sLang"><button data-v="id">Bahasa Indonesia</button><button data-v="en">English</button></div>
+ <div class="lbl" data-t="sPy"></div>
+ <div class="seg" id="sPy"><button data-v="hide" data-t="hide"></button><button data-v="show" data-t="show"></button></div>
+ <div class="lbl" data-t="sTc"></div>
+ <div class="seg" id="sTc"><button data-v="1" data-t="on"></button><button data-v="0" data-t="off"></button></div>
+ <div class="lbl" data-t="sSnd"></div>
+ <div class="seg" id="sSnd"><button data-v="1" data-t="on"></button><button data-v="0" data-t="off"></button></div>
+ <div class="lbl" data-t="sVib"></div>
+ <div class="seg" id="sVib"><button data-v="1" data-t="on"></button><button data-v="0" data-t="off"></button></div>
+ <div class="lbl" data-t="sRate"></div>
+ <div class="seg" id="sRate"><button data-v="0.7" data-t="slow"></button><button data-v="0.9" data-t="normal"></button></div>
+ <p class="note"><span class="t1">tone 1</span> · <span class="t2">tone 2</span> · <span class="t3">tone 3</span> · <span class="t4">tone 4</span> · <span class="t5" data-t="neutral"></span></p>
+ <p class="note" id="syncNote"></p>
+ <button class="go" id="setClose" style="width:100%" data-t="doneBtn"></button>
+</div></dialog>
+<dialog id="choice"><div class="in"><h3 id="chT"></h3><p class="note" id="chN"></p><div class="bigchoice" id="chB"></div><button class="ghost" id="chX" style="width:100%" data-t="cancel"></button></div></dialog>
+<dialog id="onb"><div class="in">
+ <h3>歡迎！Welcome!</h3>
+ <p class="note">Pilih bahasa penjelasan · Choose your explanation language</p>
+ <div class="bigchoice"><button data-v="id" class="press">Bahasa Indonesia<small>Arti dan penjelasan dalam bahasa Indonesia</small></button><button data-v="en" class="press">English<small>Meanings and explanations in English</small></button></div>
+ <p class="note">Bisa diganti kapan saja lewat tombol ID/EN di atas · Switch anytime with ID/EN at the top</p>
+</div></dialog>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,n)=>shuf(a).slice(0,n);
+const dstr=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const today=()=>dstr(new Date());const yday=()=>{const y=new Date();y.setDate(y.getDate()-1);return dstr(y)};
+const ICON={spk:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+slow:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 16c0-4 3-7 7-7s7 3 7 7H4z"/><circle cx="19" cy="12" r="2"/><path d="M5 18h14" stroke="currentColor" stroke-width="2"/></svg>',
+mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+chev:'<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>',
+star:'<svg class="star" viewBox="0 0 24 24" fill="#fff"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.8 1.6 7L12 17.4 5.8 21l1.6-7L2 9.3l7.1-.7z" stroke="#c08a00" stroke-width="1.5"/></svg>'};
+const COLORS=['#d62f35','#0e9f6e','#1d8fe0','#e07a12','#8b3fd1','#d6336c','#0f8f9f','#b8860b'];
+
+const TX={
+id:{brand:'Belajar Mandarin',tabLearn:'Belajar',tabVocab:'Kosakata',tabReview:'Ulang',settings:'Pengaturan',sLang:'Bahasa penjelasan',sPy:'Pinyin di soal',sTc:'Warna tone di hanzi',sSnd:'Suara efek',sVib:'Getaran',sRate:'Kecepatan suara',hide:'Sembunyi',show:'Tampil',on:'Nyala',off:'Mati',slow:'Pelan',normal:'Normal',neutral:'netral',syncLocal:'Progres disimpan di browser ini.',syncDb:'Progres tersimpan di akun Claude kamu, ikut ke perangkat lain.',doneBtn:'Selesai',
+ heroT:'加油！Ayo latihan hari ini',goalTxt:d=>d>=50?`Target harian tercapai: ${d} XP. 太棒了！`:`Target harian 50 XP · hari ini ${d} XP`,cont:'Lanjutkan',loading:'Memuat pelajaran…',loadErr:'Gagal memuat data. Muat ulang halaman.',
+ stW:'Kosakata',stS:'Kalimat & dialog',stR:'Reading',stT:'Bicara',stL:'Listening',stG:'Grammar',gNew:'Pola grammar',gEx:'Contoh',gQ:'Pilih jawaban yang benar',gPick:'Kalimat mana yang benar?',qLS:'Dengar, lalu pilih kalimat yang kamu dengar',qLM:'Dengar, apa artinya?',qLQ:'Dengar pertanyaannya, lalu pilih jawaban yang tepat',qLC:'Dengar percakapannya. Kalimat mana yang ada di percakapan?',qLT:'Dengar, tone-nya apa saja?',qLP:'Dengar paragrafnya, lalu jawab',qLD:'Dengar dialognya. Kalimat mana yang diucapkan?',heardWas:'Yang diucapkan',hint3:'Tone 3 sebelum tone 3 diucapkan seperti tone 2, tapi jawabannya tetap pakai tone asli.',words:'kata',flash:'Flashcard',flashSub:(k,n)=>`${k}/${n} kata sudah hafal · review cepat`,
+ search:'Cari hanzi, pinyin, arti…',allL:'Semua lesson',notFound:'Tidak ketemu.',
+ revTitle:n=>`${n} kata perlu diulang`,revNote:'Kata yang pernah salah. Jawab benar untuk mengurangi hitungannya.',revGo:n=>`Mulai ulang (${n} kata)`,revFlash:'Flashcard kata sulit',revEmpty:'Belum ada kata yang salah. Kerjakan latihan dulu, nanti kata yang salah muncul di sini.',wrongX:n=>`salah ${n}×`,
+ check:'Cek',next:'Lanjut',skip:'Lewati',finish:'Selesai',right:['Benar! 對了！','Mantap! 很好！','太棒了！','Keren! 好厲害！'],wrong:'Belum tepat',
+ newWord:'Kata baru',qMean:'Apa artinya?',qHanzi:'Pilih hanzi yang tepat',qListen:'Dengar, lalu pilih hanzinya',qTone:'Pilih pinyin + tone yang benar',qBuild:'Bikin katanya dari karakter',qArr:'Rangkai kalimat ini',qTrans:'Apa arti kalimat ini?',qFill:'Isi bagian yang kosong',qMatch:'Pasangkan hanzi dengan artinya',qReply:'Pilih balasan yang cocok',qSpeak:'Ucapkan dengan tone yang benar',
+ matchBad:n=>`${n} kali salah pasang.`,matchOk:'Semua pasangan benar.',dlgT:'Dialog — baca dan dengarkan',dlgN:'Ketuk balon untuk dengar.',playAll:'Putar semua',meaning:'Arti',readN:'Ketuk kata untuk lihat pinyin dan arti.',transl:'Terjemahan',toQ:'Lanjut ke soal',seeText:'Lihat teks lagi',answer:'Jawaban',
+ micTap:'Ketuk mic, ucapkan, lalu ketuk lagi untuk selesai.',cantSpeak:'Lagi nggak bisa bicara',listening:'Mendengarkan… ketuk mic lagi kalau sudah.',noSound:'Tidak ada suara yang tertangkap. Coba lagi lebih dekat ke mic.',notZh:t=>`Terdengar: “${t}”. Tidak tertangkap sebagai Mandarin. Coba lagi lebih jelas.`,heard:'Terdengar',fit:'pas',you:'kamu',notHeard:'tidak terdengar',score:p=>`Skor ${p}%. `,fixTone:'Tone perlu dibenerin',should:'harusnya',soundsLike:'kedengarannya tone',toneOk:'Tone-nya sudah pas.',missSyl:'Ada suku kata yang tidak terdengar. Dengar contoh lalu coba lagi.',again:'Coba lagi',micRetry:'Mic belum aktif. Ketuk lagi untuk mencoba.',
+ selfMode:'Pengenal suara tidak tersedia di sini (butuh Chrome/Edge atau app desktop Claude). Dengar contoh, ikuti garis tone, ucapkan, lalu nilai sendiri.',selfY:'Tone saya sudah pas',selfN:'Belum pas',selfYm:'Mantap. Terus latih bareng audio contohnya.',selfNm:'Gak apa-apa. Dengar versi pelan, ikuti garis tone.',
+ doneT:l=>`${l} selesai!`,acc:'akurasi',mins:'menit',doneLow:'Kata yang salah masuk ke tab Ulang.',doneHi:'Lanjut ke stage berikutnya, atau ulangi biar makin lancar.',
+ fcFront:'Ketuk untuk balik',fcNo:'Belum hafal',fcYes:'Hafal',fcProg:(i,n)=>`Kartu ${i} dari ${n}`,fcKnown:k=>`Hafal: ${k}`,fcDone:'Flashcard selesai!',fcSum:(k,n)=>`${k} dari ${n} kartu kamu tandai hafal.`,fcAgain:'Ulangi yang belum hafal',fcAll:'Semua kartu',cancel:'Batal',reTitle:'Lanjut gimana?',reNote:(p,n)=>`Skor terakhir ${p}%. Ada ${n} soal yang salah.`,reWrong:n=>`Review yang salah (${n} soal)`,reWrongS:'Ulangi cuma soal yang kemarin salah',reAll:'Ulang dari awal',reAllS:'Semua soal di stage ini, diacak lagi',fcTitle:'Flashcard',fcNote:(k,n)=>`${k} dari ${n} kata sudah hafal.`,fcRest:n=>`Lanjut kata yang belum hafal (${n})`,fcRestS:'Cuma kartu yang belum kamu tandai hafal',fcStart:n=>`Mulai dari awal (${n} kata)`,fcStartS:'Semua kartu di lesson ini',stR2:'Bacaan 2',shortR:'Bacaan pendek'},
+en:{brand:'Learn Mandarin',tabLearn:'Learn',tabVocab:'Vocabulary',tabReview:'Review',settings:'Settings',sLang:'Explanation language',sPy:'Pinyin in questions',sTc:'Tone colours on hanzi',sSnd:'Sound effects',sVib:'Vibration',sRate:'Voice speed',hide:'Hide',show:'Show',on:'On',off:'Off',slow:'Slow',normal:'Normal',neutral:'neutral',syncLocal:'Progress is saved in this browser.',syncDb:'Progress is saved to your Claude account and follows you across devices.',doneBtn:'Done',
+ heroT:'加油！Let\'s practise today',goalTxt:d=>d>=50?`Daily goal reached: ${d} XP. 太棒了！`:`Daily goal 50 XP · today ${d} XP`,cont:'Continue',loading:'Loading lessons…',loadErr:'Could not load lessons. Reload the page.',
+ stW:'Vocabulary',stS:'Sentences & dialog',stR:'Reading',stT:'Speaking',stL:'Listening',stG:'Grammar',gNew:'Grammar pattern',gEx:'Example',gQ:'Choose the right answer',gPick:'Which sentence is correct?',qLS:'Listen, then pick the sentence you heard',qLM:'Listen. What does it mean?',qLQ:'Listen to the question and pick the right answer',qLC:'Listen to the conversation. Which line was in it?',qLT:'Listen. Which tones do you hear?',qLP:'Listen to the passage, then answer',qLD:'Listen to the dialog. Which line was spoken?',heardWas:'What was said',hint3:'A tone 3 before another tone 3 sounds like tone 2, but the answer uses the original tones.',words:'words',flash:'Flashcards',flashSub:(k,n)=>`${k}/${n} words known · quick review`,
+ search:'Search hanzi, pinyin, meaning…',allL:'All lessons',notFound:'Nothing found.',
+ revTitle:n=>`${n} words to review`,revNote:'Words you got wrong before. Answer correctly to bring the count down.',revGo:n=>`Start review (${n} words)`,revFlash:'Flashcards of hard words',revEmpty:'No mistakes yet. Do some practice and missed words will show up here.',wrongX:n=>`missed ${n}×`,
+ check:'Check',next:'Continue',skip:'Skip',finish:'Done',right:['Correct! 對了！','Great! 很好！','太棒了！','Awesome! 好厲害！'],wrong:'Not quite',
+ newWord:'New word',qMean:'What does it mean?',qHanzi:'Pick the right hanzi',qListen:'Listen, then pick the hanzi',qTone:'Pick the right pinyin + tone',qBuild:'Build the word from characters',qArr:'Build this sentence',qTrans:'What does this sentence mean?',qFill:'Fill in the blank',qMatch:'Match hanzi with meanings',qReply:'Pick the right reply',qSpeak:'Say it with the right tones',
+ matchBad:n=>`${n} wrong matches.`,matchOk:'All pairs correct.',dlgT:'Dialog — read and listen',dlgN:'Tap a bubble to hear it.',playAll:'Play all',meaning:'Meaning',readN:'Tap a word to see pinyin and meaning.',transl:'Translation',toQ:'Go to questions',seeText:'Show the text again',answer:'Answer',
+ micTap:'Tap the mic, speak, then tap again to finish.',cantSpeak:"Can't speak right now",listening:'Listening… tap the mic again when done.',noSound:'No speech picked up. Try again closer to the mic.',notZh:t=>`Heard: “${t}”. Not recognised as Mandarin. Try again more clearly.`,heard:'Heard',fit:'good',you:'you',notHeard:'not heard',score:p=>`Score ${p}%. `,fixTone:'Tones to fix',should:'should be',soundsLike:'sounded like tone',toneOk:'Your tones are right.',missSyl:'Some syllables were not heard. Listen to the model and try again.',again:'Try again',micRetry:'Mic not active yet. Tap again to retry.',
+ selfMode:'Speech recognition is not available here (needs Chrome/Edge or the Claude desktop app). Listen, follow the tone lines, say it, then rate yourself.',selfY:'My tones were right',selfN:'Not yet',selfYm:'Nice. Keep practising with the audio.',selfNm:'No problem. Listen to the slow version and follow the tone lines.',
+ doneT:l=>`${l} complete!`,acc:'accuracy',mins:'minutes',doneLow:'Missed words went to the Review tab.',doneHi:'Move on to the next stage, or repeat it to get more fluent.',
+ fcFront:'Tap to flip',fcNo:"Don't know yet",fcYes:'Know it',fcProg:(i,n)=>`Card ${i} of ${n}`,fcKnown:k=>`Known: ${k}`,fcDone:'Flashcards done!',fcSum:(k,n)=>`You marked ${k} of ${n} cards as known.`,fcAgain:'Repeat the unknown ones',fcAll:'All cards',cancel:'Cancel',reTitle:'How do you want to continue?',reNote:(p,n)=>`Last score ${p}%. ${n} questions were wrong.`,reWrong:n=>`Review the wrong ones (${n})`,reWrongS:'Only the questions you missed last time',reAll:'Start over',reAllS:'All questions in this stage, reshuffled',fcTitle:'Flashcards',fcNote:(k,n)=>`You know ${k} of ${n} words.`,fcRest:n=>`Continue with unknown words (${n})`,fcRestS:'Only cards not marked as known',fcStart:n=>`Start from the beginning (${n} words)`,fcStartS:'All cards in this lesson',stR2:'Reading 2',shortR:'Short reading'}};
+
+const KEY='hz-state-v1';
+let S={xp:0,streak:0,last:'',day:'',dayXp:0,done:{},mis:{},seen:{},known:{},open:null,set:{lang:'',py:'hide',tc:'1',rate:'0.9',snd:'1',vib:'1'},ts:0};
+const fixS=()=>{S.seen=S.seen||{};S.known=S.known||{};if(S.set.lang!=='id'&&S.set.lang!=='en')S.set.lang=''};
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)S={...S,...o,set:{...S.set,...(o.set||{})}}}catch(e){}
+fixS();
+const T=k=>TX[S.set.lang==='en'?'en':'id'][k];
+let dbDoc=null,saving=false,pend=false,syncTxt='syncLocal';
+function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}pushDb()}
+async function pushDb(){if(!dbDoc)return;if(saving){pend=true;return}saving=true;try{await dbDoc.set(JSON.parse(JSON.stringify(S)))}catch(e){}saving=false;if(pend){pend=false;pushDb()}}
+(async()=>{try{const u=window.claude?.use;if(!u)return;const [db,us]=await Promise.all([u('db'),u('user')]);if(!db||!us)return;const id=await us.id();if(!id)return;
+ const doc=db.doc('data/users/'+id+'/progress');const snap=await doc.get();
+ if(snap.exists){const r=snap.data();if((r.ts||0)>(S.ts||0)){S={...S,...JSON.parse(JSON.stringify(r)),set:{...S.set,...(r.set||{})}};fixS();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}applySet();renderAll()}}
+ dbDoc=doc;syncTxt='syncDb';$('syncNote').textContent=T('syncDb');if(!snap.exists||(snap.data().ts||0)<(S.ts||0))pushDb()}catch(e){}})();
+function addXp(n){const t=today();if(S.day!==t){S.day=t;S.dayXp=0}if(S.last!==t){S.streak=S.last===yday()?S.streak+1:1;S.last=t}S.xp+=n;S.dayXp+=n;save();stats()}
+function stats(){$('xp').textContent=S.xp;$('streak').textContent=(S.last===today()||S.last===yday())?S.streak:0;
+ const dx=S.day===today()?S.dayXp:0;$('goalBar').style.width=Math.min(100,dx*2)+'%';$('heroT').textContent=T('heroT');$('heroP').textContent=T('goalTxt')(dx)}
+
+/* sound + vibration: sounds are pre-rendered to WAV and played with <audio>, which also works on iPhone (even with the silent switch on) */
+const SR=22050;
+function wav(notes,len){const n=Math.ceil(SR*len),buf=new Float32Array(n);
+ for(const [f,t0,d,type,g,f2] of notes){const s0=Math.floor(t0*SR),m=Math.floor(d*SR);let ph=0;
+  for(let i=0;i<m&&s0+i<n;i++){const t=i/SR,fr=f2?f+(f2-f)*(i/m):f;ph+=2*Math.PI*fr/SR;
+   let v=type==='sq'?(Math.sin(ph)>0?1:-1)*.5:type==='tri'?2/Math.PI*Math.asin(Math.sin(ph)):Math.sin(ph)+.25*Math.sin(2*ph)+.1*Math.sin(3*ph);
+   const env=Math.min(1,t/.005)*Math.exp(-t*(4.5/d));buf[s0+i]+=v*env*g}}
+ let pk=0;for(const v of buf)pk=Math.max(pk,Math.abs(v));const k=pk>0?.9/pk:1;
+ const ab=new ArrayBuffer(44+n*2),dv=new DataView(ab),w=(o,str)=>{for(let i=0;i<str.length;i++)dv.setUint8(o+i,str.charCodeAt(i))};
+ w(0,'RIFF');dv.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,SR,true);dv.setUint32(28,SR*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++)dv.setInt16(44+i*2,Math.max(-1,Math.min(1,buf[i]*k))*32767,true);
+ return URL.createObjectURL(new Blob([ab],{type:'audio/wav'}))}
+const SND={},VOL={tap:.45,sel:.6,ok:1,bad:.9,done:1,flip:.6,match:.8};
+try{
+ SND.tap=wav([[900,0,.05,'tri',1]],.07);
+ SND.sel=wav([[620,0,.07,'s',1,880]],.1);
+ SND.ok=wav([[880,0,.14,'s',1],[1318.5,.1,.32,'s',1]],.45);
+ SND.bad=wav([[311,0,.16,'sq',.8,277],[233,.14,.3,'sq',.8,207]],.46);
+ SND.done=wav([[523.3,0,.2,'s',1],[659.3,.12,.2,'s',1],[784,.24,.2,'s',1],[1046.5,.36,.5,'s',1],[1318.5,.36,.5,'s',.5]],.9);
+ SND.flip=wav([[400,0,.09,'s',1,700]],.11);
+ SND.match=wav([[1046.5,0,.08,'s',1],[1568,.06,.16,'s',.8]],.24);
+}catch(e){}
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+const pool={};
+let lastSfx=0;
+function sfx(kind){if(kind!=='ok'&&kind!=='bad')return;lastSfx=Date.now();
+ if(S.set.snd==='1'&&SND[kind]){try{const arr=pool[kind]||(pool[kind]=[]);let a=arr.find(x=>x.paused||x.ended);
+  if(!a&&arr.length<4){a=new Audio(SND[kind]);a.preload='auto';arr.push(a)}if(!a)a=arr[0];a.volume=VOL[kind];a.currentTime=0;const pr=a.play();if(pr)pr.catch(()=>{})}catch(e){}}
+ if(S.set.vib==='1'&&navigator.vibrate){try{navigator.vibrate(kind==='bad'?[60,40,90]:kind==='ok'?35:kind==='done'?[30,40,30,40,80]:12)}catch(e){}}}
+document.addEventListener('click',e=>{const t=e.target;if(t.closest('[data-say],.spk,.opt,.tile,.fcbtns button,#go,#fc'))return;
+ if(t.closest('.press,.stg,.lh,.ghost,.seg button,.lang button,.tabs button,.flashbtn,.pybtn,.x,.bigchoice button'))sfx('tap')},true);
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<60;i++){const c=document.createElement('i');c.className='conf';c.style.left=Math.random()*100+'vw';c.style.background=COLORS[i%COLORS.length];c.style.animationDuration=(1.6+Math.random()*1.6)+'s';c.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3800)}}
+const fx=(el,cls)=>{if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)};
+
+/* pinyin helpers */
+const MK={'ā':'a1','á':'a2','ǎ':'a3','à':'a4','ē':'e1','é':'e2','ě':'e3','è':'e4','ī':'i1','í':'i2','ǐ':'i3','ì':'i4','ō':'o1','ó':'o2','ǒ':'o3','ò':'o4','ū':'u1','ú':'u2','ǔ':'u3','ù':'u4','ǖ':'v1','ǘ':'v2','ǚ':'v3','ǜ':'v4','ü':'v0'};
+function syl(s){let t=5,b='';for(const ch of s){const m=MK[ch];if(m){b+=m[0];if(m[1]!=='0')t=+m[1]}else b+=ch.toLowerCase()}return{b:b.replace(/[^a-z]/g,''),t}}
+const VOW={1:'āēīōūǖ',2:'áéíóúǘ',3:'ǎěǐǒǔǚ',4:'àèìòùǜ'};
+function mark(b,t){if(t===5||!t)return b.replace(/v/g,'ü');const v='aeiouv';let i=b.indexOf('a');if(i<0)i=b.indexOf('e');if(i<0&&b.includes('ou'))i=b.indexOf('o');if(i<0){for(let k=b.length-1;k>=0;k--)if(v.includes(b[k])){i=k;break}}if(i<0)return b;
+ return(b.slice(0,i)+VOW[t][v.indexOf(b[i])]+b.slice(i+1)).replace(/v/g,'ü')}
+const isH=c=>/[\u3400-\u9fff]/.test(c);
+const sylsOf=p=>p.split(/\s+/).filter(Boolean).map(syl);
+function hz(h,p,cls=''){const cs=[...h],ss=sylsOf(p||'');let j=0,out='';const ok=cs.filter(isH).length===ss.length;
+ for(const c of cs){if(isH(c)&&ok){out+=`<span class="t${ss[j].t}">${esc(c)}</span>`;j++}else out+=esc(c)}return `<span class="hz ${cls}">${out}</span>`}
+const mean=w=>S.set.lang==='en'?w.en:w.id;
+const SUBEN={'Dasar':'Basics','Kenalan':'Introductions','Waktu & keluarga':'Time & family','Belanja':'Shopping','Makan & minum':'Food & drinks','Rumah':'Home','Hobi & olahraga':'Hobbies & sports','Transportasi':'Transport','Belanja baju':'Clothes shopping','Belajar bahasa':'Learning languages','Kesehatan':'Health','Pengalaman':'Experiences','Pekerjaan':'Work','Arah & tempat':'Directions & places','Acara & kota':'Events & the city','Shio & festival':'Zodiac & festivals','Liburan':'Holidays'};
+const subT=x=>S.set.lang==='en'?(SUBEN[x]||x):x;
+const pyTog=()=>S.set.py==='hide'?`<button class="pybtn" data-showpy="1">拼音</button>`:'';
+document.addEventListener('click',e=>{if(e.target.closest('[data-showpy]'))document.body.classList.toggle('hidepy')});
+
+/* audio */
+let voice=null,tts=null,ttsP=null,noSndShown=false;
+function pickVoice(){const vs=window.speechSynthesis?.getVoices?.()||[];voice=vs.find(v=>/zh[-_]TW/i.test(v.lang))||vs.find(v=>/zh[-_](HK|Hant)/i.test(v.lang))||vs.find(v=>/^zh|cmn/i.test(v.lang))||null}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+ttsP=(async()=>{try{tts=await window.claude?.use?.('tts')}catch(e){}return tts})();
+
+function noSound(){if(noSndShown)return;noSndShown=true;const en=S.set.lang==='en',d=document.createElement('div');d.className='toast';d.setAttribute('role','status');
+ d.textContent=en?'No Chinese voice on this device. On Android: Settings > Text-to-speech > Google > install "Chinese (Taiwan)", or open the app in Chrome.':'HP ini belum punya suara Mandarin. Di Android: Pengaturan > Text-to-speech > Google > pasang "Chinese (Taiwan)", atau buka app di Chrome.';
+ document.body.appendChild(d);setTimeout(()=>d.remove(),9000);d.onclick=()=>d.remove()}
+function sysSpeak(text,r,v,onFail){const ss=window.speechSynthesis;if(!ss||!window.SpeechSynthesisUtterance){onFail();return}
+ try{ss.cancel();const u=new SpeechSynthesisUtterance(text);if(v)u.voice=v;u.lang=v?v.lang:'zh-TW';u.rate=r;let st=false,done=false;const fail=()=>{if(done)return;done=true;onFail()};
+  u.onstart=()=>{st=true};u.onerror=e=>{if(e&&(e.error==='interrupted'||e.error==='canceled'))return;if(!st)fail()};ss.speak(u);
+  setTimeout(()=>{if(!st&&!ss.speaking&&!done){try{ss.cancel()}catch(e){}fail()}},1600)}catch(e){onFail()}}
+async function ttsSpeak(text,r,onFail){const t=tts||await Promise.race([ttsP||Promise.resolve(null),new Promise(f=>setTimeout(()=>f(null),3000))]);if(!t){onFail();return}
+ t.speak(text,{language:'zh-TW',rate:Math.max(.7,Math.min(1.5,r))}).catch(e=>{const c=e&&e.code;if(c==='busy'||c==='rate_limited'||c==='viewer_stopped')return;onFail()})}
+function say(text,slow){const w=lastSfx+450-Date.now();if(w>0){setTimeout(()=>say(text,slow),w);return}
+ const r=+S.set.rate*(slow?0.75:1);if(!voice)pickVoice();
+ if(voice)sysSpeak(text,r,voice,()=>ttsSpeak(text,r,noSound));
+ else ttsSpeak(text,r,()=>sysSpeak(text,r,null,noSound))}
+const spkBtns=t=>`<button class="spk" data-say="${esc(t)}" aria-label="Play">${ICON.spk}</button><button class="spk slow" data-say="${esc(t)}" data-slow="1" aria-label="Slow">${ICON.slow}</button>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)say(b.dataset.say,!!b.dataset.slow)});
+
+/* data */
+let D=null,ALL=[],DICT=new Map(),CH=null;
+const STAGES=[{k:'w',t:'stW',icon:'字'},{k:'g',t:'stG',icon:'法'},{k:'s',t:'stS',icon:'句'},{k:'r',t:'stR',icon:'讀'},{k:'t',t:'stT',icon:'說'},{k:'l',t:'stL',icon:'聽'}];
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;D.lessons.forEach((L,i)=>{L.c=COLORS[i%COLORS.length];for(const w of L.words){w.L=L.id;ALL.push(w);if(!DICT.has(w.h))DICT.set(w.h,w)}});
+ if(S.open==null)S.open=D.lessons[0].id;renderAll()}).catch(()=>{$('loading').textContent=T('loadErr')});
+let chP=null;const loadChars=()=>chP||(chP=fetch('chars.json').then(r=>r.json()).then(m=>CH=m).catch(()=>CH={}));
+const seenN=L=>L.words.filter(w=>S.seen[w.h]).length;
+const stDone=(L,k)=>k==='w'?seenN(L)>=L.words.length:!!S.done[L.id+k];
+const stOf=L=>STAGES.filter(s=>s.k!=='g'||(L.gram&&L.gram.length));
+const lPct=L=>{const ks=stOf(L).map(s=>s.k).filter(k=>k!=='w');return Math.round((seenN(L)/L.words.length+ks.filter(k=>S.done[L.id+k]).length)/(ks.length+1)*100)};
+
+/* views */
+function applyText(){document.documentElement.lang=S.set.lang==='en'?'en':'id';document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));
+ $('q').placeholder=T('search');$('syncNote').textContent=T(syncTxt);if($('loading'))$('loading').textContent=T('loading')}
+function renderAll(){applyText();stats();if(!D)return;renderPath();renderVocab();renderReview();renderCont()}
+function nextStep(){for(const L of D.lessons)for(const s of stOf(L))if(!stDone(L,s.k))return{L,s};return{L:D.lessons[0],s:STAGES[0]}}
+function renderCont(){const n=nextStep(),b=$('contBtn');b.hidden=false;b.innerHTML=`<span class="hz">${esc(n.s.icon)}</span><span>${esc(T('cont'))}: ${esc(n.L.title)} · ${esc(T(n.s.t))}</span>`;b.onclick=()=>start(n.L,n.s.k)}
+const stageSub=(L,k)=>k==='w'?`${seenN(L)}/${L.words.length} ${T('words')}`:(S.done[L.id+k]?`★ ${S.done[L.id+k]}%`:'—');
+function renderPath(){$('v-learn').innerHTML=`<div class="lgrid">${D.lessons.map(L=>{const p=lPct(L),k=L.words.filter(w=>S.known[w.h]).length,op=S.open===L.id;
+ return `<section class="lcard ${op?'open':''}" style="--c:${L.c}"><button class="lh" data-open="${L.id}" aria-expanded="${op}"><span class="ic">${esc(L.words[0].h[0])}</span><span class="tx"><b>${esc(L.title)}</b><span class="s h hz">${esc(L.bk?L.bk[0]:'基礎')}</span><span class="s">${esc(L.bk?(S.set.lang==='en'?L.bk[1]:L.bk[2]):subT(L.sub))}</span><span class="s n">${L.words.length} ${esc(T('words'))}</span></span>
+ <span class="pr"><span class="ring" style="--p:${p}"><i>${p}%</i></span>${ICON.chev}</span></button>
+ <div class="lbody"><div class="stages ${stOf(L).length>5?'s6':''}">${stOf(L).map(s=>`<button class="stg ${stDone(L,s.k)?'done':''}" data-l="${L.id}" data-k="${s.k}"><span class="bub">${esc(s.icon)}${stDone(L,s.k)?ICON.star:''}</span><b>${esc(T(s.t))}</b><small>${esc(stageSub(L,s.k))}</small></button>`).join('')}</div>
+ <button class="flashbtn" data-fc="${L.id}"><span class="stack"><i></i><i></i><i>卡</i></span><span>${esc(T('flash'))}<small>${esc(T('flashSub')(k,L.words.length))}</small></span></button></div></section>`}).join('')}</div>`}
+$('v-learn').addEventListener('click',e=>{const h=e.target.closest('[data-open]');if(h){const id=+h.dataset.open;S.open=S.open===id?-1:id;save();renderPath();const n=$('v-learn').querySelector(`[data-open="${id}"]`);if(S.open===id&&n)n.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+ const b=e.target.closest('.stg');if(b){const L=D.lessons.find(x=>x.id==b.dataset.l),k=b.dataset.k,wl=(S.wrong||{})[L.id+k]||[],pc=S.done[L.id+k];
+  if(wl.length&&k!=='w')choose(T('reTitle'),T('reNote')(pc||0,wl.length),[[T('reWrong')(wl.length),T('reWrongS'),()=>start(L,k,null,wl)],[T('reAll'),T('reAllS'),()=>start(L,k)]]);else start(L,k);return}
+ const f=e.target.closest('[data-fc]');if(f){const L=D.lessons.find(x=>x.id==f.dataset.fc),unk=L.words.filter(w=>!S.known[w.h]),kn=L.words.length-unk.length;
+  if(kn>0&&unk.length>0)choose(T('fcTitle'),T('fcNote')(kn,L.words.length),[[T('fcRest')(unk.length),T('fcRestS'),()=>flash(unk,L.title,L.c,L.words)],[T('fcStart')(L.words.length),T('fcStartS'),()=>flash(L.words,L.title,L.c)]]);else flash(L.words,L.title,L.c)}});
+let vSel='';
+function renderVocab(){const sel=$('qL');sel.innerHTML=`<option value="">${esc(T('allL'))}</option>`+D.lessons.map(L=>`<option value="${L.id}">${esc(L.title)}</option>`).join('');sel.value=vSel;
+ const q=$('q').value.trim().toLowerCase(),qn=q.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ /g,'');
+ const ws=ALL.filter(w=>(vSel===''||w.L==vSel)&&(!q||w.h.includes(q)||mean(w).toLowerCase().includes(q)||w.p.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ /g,'').includes(qn)));
+ $('vlist').innerHTML=ws.slice(0,400).map(w=>`<button class="vcard" data-say="${esc(w.h)}">${hz(w.h,w.p)}<span><span class="p">${esc(w.p)}</span><small>${esc(mean(w))}</small></span></button>`).join('')||`<p class="empty">${esc(T('notFound'))}</p>`}
+$('q').addEventListener('input',renderVocab);$('qL').addEventListener('change',e=>{vSel=e.target.value;renderVocab()});
+function renderReview(){const ws=Object.entries(S.mis).filter(([,c])=>c>0).sort((a,b)=>b[1]-a[1]).map(([h])=>DICT.get(h)).filter(Boolean);
+ $('v-review').innerHTML=ws.length?`<div class="card" style="margin:14px 0"><b style="font-size:22px">${esc(T('revTitle')(ws.length))}</b><p class="note">${esc(T('revNote'))}</p><div class="row"><button class="go" id="revGo" style="margin:0">${esc(T('revGo')(Math.min(10,ws.length)))}</button><button class="ghost" id="revFc">${esc(T('revFlash'))}</button></div></div><div class="vlist">${ws.map(w=>`<button class="vcard" data-say="${esc(w.h)}">${hz(w.h,w.p)}<span><span class="p">${esc(w.p)}</span><small>${esc(mean(w))}</small><small>${esc(T('wrongX')(S.mis[w.h]))}</small></span></button>`).join('')}</div>`
+ :`<p class="empty">${esc(T('revEmpty'))}</p>`;
+ if(ws.length){$('revGo').onclick=()=>start(null,'rev',ws.slice(0,10));$('revFc').onclick=()=>flash(ws,T('tabReview'),'#d62f35')}}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;
+ document.querySelectorAll('.tabs [data-v]').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+b.dataset.v);if(b.dataset.v==='review')renderReview()});
+
+/* settings */
+const SEGS=[['sLang','lang'],['sPy','py'],['sTc','tc'],['sSnd','snd'],['sVib','vib'],['sRate','rate']];
+function applySet(){document.body.classList.toggle('hidepy',S.set.py==='hide');document.body.classList.toggle('mono',S.set.tc==='0');
+ for(const [id,k] of SEGS)$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.set[k]));
+ $('langTop').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.set.lang))}
+function setLang(v){S.set.lang=v;save();applySet();renderAll()}
+for(const [id,k] of SEGS)$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(k==='lang')return setLang(b.dataset.v);S.set[k]=b.dataset.v;save();applySet();if(k==='snd'||k==='vib')sfx('ok')});
+$('langTop').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.v)});
+$('chX').onclick=()=>$('choice').close();
+$('setBtn').onclick=()=>$('setDlg').showModal();$('setClose').onclick=()=>$('setDlg').close();
+$('onb').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){setLang(b.dataset.v);$('onb').close()}});
+$('onb').addEventListener('cancel',e=>e.preventDefault());
+const needOnb=!S.set.lang;if(needOnb)S.set.lang='id';
+applySet();applyText();stats();
+if(needOnb){try{$('onb').showModal()}catch(e){}}
+
+/* exercise generation */
+function distract(w,n,key,L){const k=key(w),seen=new Set([k]),out=[];
+ for(const c of shuf(L?L.words:ALL).concat(shuf(ALL))){const v=key(c);if(!seen.has(v)&&c.h!==w.h){seen.add(v);out.push(c);if(out.length>=n)break}}return out}
+function toneVariants(w){const ss=sylsOf(w.p),set=new Set([w.p]),out=[];let g=0;
+ while(out.length<3&&g++<80){const v=ss.map(s=>({...s}));const i=Math.random()*v.length|0;let nt;do{nt=1+(Math.random()*4|0)}while(nt===v[i].t);v[i].t=nt;
+  if(v.length>1&&Math.random()<.4){const j=Math.random()*v.length|0;v[j].t=1+(Math.random()*4|0)}
+  const s=v.map(x=>mark(x.b,x.t)).join(' ');if(!set.has(s)){set.add(s);out.push(s)}}return out}
+function vocabItems(L){const ws=shuf(L.words).sort((a,b)=>(S.seen[a.h]||0)-(S.seen[b.h]||0)).slice(0,8),it=[];
+ for(const w of ws)if(!S.seen[w.h])it.push({t:'intro',w},{t:'mcMean',w,L});
+ const mix=[];for(const w of ws){const ch=['mcHanzi','listen','tone','mcMean'];if([...w.h].length>1)ch.push('build');for(const t of pick(ch,S.seen[w.h]?2:1))mix.push({t,w,L})}
+ it.push(...shuf(mix),{t:'match',ws:pick(ws,5)},{t:'speak',h:ws[0].h,p:ws[0].p,w:ws[0]});return it}
+function sentItems(L){const it=[];pick(L.sent,9).forEach((s,i)=>it.push({t:i<5?'arrange':(i%2?'fill':'transMc'),s,L}));
+ for(let i=1;i<L.dialog.length;i+=2)it.push({t:'reply',L,i});const s=pick(L.sent,1)[0];it.push({t:'speak',h:s.t.join(''),p:s.p.join(' '),s});return it}
+function listenItems(L){const it=[];for(const x of L.lis||[])it.push({t:x.k==='Q'?'lQ':'lP',x,L});
+ const tw=shuf(L.words.filter(w=>sylsOf(w.p).some(x=>x.t!==5))).slice(0,4);for(const w of tw)it.push({t:'lTone',w});
+ const m=shuf(it);for(const q of L.qs)m.push({t:'lPara',q,L});return m}
+const readItems=L=>{const it=[{t:'dialogRead',L},{t:'readRead',L,r:L.reading},...L.qs.map(q=>({t:'readQ',q,L,r:L.reading}))];
+ if(L.reading2)it.push({t:'readRead',L,r:L.reading2},...shuf(L.qs2).map(q=>({t:'readQ',q,L,r:L.reading2})));
+ for(const x of shuf((L.lis||[]).filter(x=>x.k==='P')))it.push({t:'readShort',x,L});return it};
+function speakItems(L){const d=L.dialog[1];return pick(L.words,4).map(w=>({t:'speak',h:w.h,p:w.p,w})).concat(pick(L.sent,2).map(s=>({t:'speak',h:s.t.join(''),p:s.p.join(' '),s})),[{t:'speak',h:d.h,p:d.p,s:d}])}
+function reviewItems(ws){const it=[];for(const w of ws)it.push({t:pick(['mcMean','listen','mcHanzi'],1)[0],w},{t:'tone',w});return shuf(it).concat(pick(ws,2).map(w=>({t:'speak',h:w.h,p:w.p,w})))}
+const chT=c=>{const r=(D&&D.chars&&D.chars[c])||(CH&&CH[c]);const x=r&&r[0];return x?String(x):''};
+const hzc=c=>{const r=isH(c)&&chT(c);return r?`<span class="hz"><span class="t${+(r.match(/\d/)||[5])[0]}">${esc(c)}</span></span>`:esc(c)};
+const hzText=t=>seg(t).map(p=>p.w?hz(p.s,p.w.p):[...p.s].map(hzc).join('')).join('');
+function pyOf(t){return seg(t).flatMap(p=>p.w?[p.w.p]:[...p.s].filter(isH).map(c=>{const r=chT(c);if(!r)return '';const n=+(r.match(/\d/)||[5])[0];return mark(r.replace(/\d/g,''),n)})).filter(Boolean).join(' ')}
+const toneKey=()=>{const en=S.set.lang==='en';return `<div class="tkey">${[1,2,3,4].map(n=>`<span><i class="t${n}">●</i>${en?'Tone':'Nada'} ${n}</span>`).join('')}<span><i class="t5">●</i>${en?'Neutral':'Netral'}</span></div>`};
+function seg(text){const out=[],cs=[...text];let i=0;while(i<cs.length){let m=null;for(let n=Math.min(5,cs.length-i);n>=1;n--){const s=cs.slice(i,i+n).join('');if(DICT.has(s)){m=s;break}}
+ if(m){out.push({s:m,w:DICT.get(m)});i+=[...m].length}else{out.push({s:cs[i]});i++}}return out}
+
+/* session engine */
+let SE=null,cur=null,FC=null;
+function openSession(){$('session').hidden=false;document.body.style.overflow='hidden'}
+const REF=L=>({sent:L.sent,dialog:L.dialog,qs:L.qs,qs2:L.qs2||[],lis:L.lis||[],words:L.words});
+function ser(it,L){const o={};for(const [key,v] of Object.entries(it)){if(key==='L'||key==='retried')continue;
+ if(v&&typeof v==='object'&&!Array.isArray(v)){let ref=null;if(v===L.reading)ref={$:'reading'};else if(v===L.reading2)ref={$:'reading2'};else for(const [n,a] of Object.entries(REF(L))){const i=a.indexOf(v);if(i>=0){ref={$:n,i};break}}o[key]=ref||v}
+ else if(Array.isArray(v)&&v.length&&v[0]&&v[0].h)o[key]={$:'ws',hs:v.map(x=>x.h)};else o[key]=v}return o}
+function deser(o,L){const it={L};for(const [key,v] of Object.entries(o)){if(v&&v.$){it[key]=v.$==='reading'?L.reading:v.$==='reading2'?L.reading2:v.$==='ws'?v.hs.map(h=>DICT.get(h)).filter(Boolean):REF(L)[v.$][v.i]}else it[key]=v}return it}
+function start(L,k,ws,rev){FC=null;const items=rev?rev.map(o=>deser(o,L)).filter(x=>R[x.t]):k==='w'?vocabItems(L):k==='s'?sentItems(L):k==='r'?readItems(L):k==='t'?speakItems(L):k==='l'?listenItems(L):k==='g'?gramItems(L):reviewItems(ws);
+ const label=L?`${L.title} · ${T(STAGES.find(s=>s.k===k).t)}`:T('tabReview');
+ SE={L,k,label,items,i:0,ok:0,tot:0,combo:0,start:Date.now(),wrong:[],rev:!!rev};openSession();loadChars();show()}
+$('quit').onclick=()=>{stopMic();$('session').hidden=true;document.body.style.overflow='';SE=null;FC=null;renderAll()};
+function show(){const it=SE.items[SE.i];document.body.classList.toggle('hidepy',S.set.py==='hide');$('pbar').style.width=(SE.i/SE.items.length*100)+'%';
+ const f=$('foot');f.className='foot';f.hidden=false;$('fb').innerHTML='';const go=$('go');go.className='go';go.textContent=T('check');go.disabled=true;
+ cur={it,check:null,next:false};R[it.t](it,$('stage'));$('stage').scrollTop=0}
+const setReady=v=>{$('go').disabled=!v};
+function feedback(ok,html){const f=$('foot');f.className='foot '+(ok?'ok':'bad');sfx(ok?'ok':'bad');
+ if(ok){SE.combo++;fx($('stage').querySelector('.opt.good')||$('stage').querySelector('.ans')||$('stage').querySelector('.syl'),'pop')}else{SE.combo=0;fx($('stage'),'shake')}
+ $('combo').textContent=SE.combo>=3?'×'+SE.combo:'';
+ $('fb').innerHTML=`<span class="badge">${ok?'✓':'✕'}</span><div><b>${esc(ok?pick(T('right'),1)[0]:T('wrong'))}</b>${html?`<p>${html}</p>`:''}</div>`;
+ const go=$('go');go.textContent=T('next');go.disabled=false;go.className='go'+(ok?'':' red');cur.next=true}
+function grade(ok,html,w){SE.tot++;if(ok){SE.ok++;if(w){S.seen[w.h]=(S.seen[w.h]||0)+1;if(S.mis[w.h]){S.mis[w.h]--;if(!S.mis[w.h])delete S.mis[w.h]}}}
+ else{if(w)S.mis[w.h]=(S.mis[w.h]||0)+1;if(SE.L&&!cur.it.retried&&!SE.wrong.includes(cur.it))SE.wrong.push(cur.it);if(!cur.it.retried&&cur.it.t!=='speak'&&cur.it.t!=='match')SE.items.push({...cur.it,retried:1})}
+ feedback(ok,html);document.querySelectorAll('#stage .opt,#stage .tile').forEach(b=>b.disabled=true)}
+$('go').onclick=()=>{if(!SE||FC)return;if(SE.fin){$('quit').click();return}if(cur.next||['intro','dialogRead','readRead','gCard'].includes(cur.it.t)){sfx('tap');advance();return}if(cur.check)cur.check()};
+document.addEventListener('keydown',e=>{if($('session').hidden)return;if(FC){if(e.key===' '){e.preventDefault();fcFlip()}else if(e.key==='ArrowRight')fcMark(1);else if(e.key==='ArrowLeft')fcMark(0);return}
+ if(e.key==='Enter'&&!$('go').disabled){e.preventDefault();$('go').click()}const n=+e.key;if(n>=1&&n<=6&&cur&&!cur.next){const o=document.querySelectorAll('#stage .opt:not(:disabled)')[n-1];if(o)o.click()}});
+function advance(){stopMic();SE.i++;if(SE.i>=SE.items.length)finish();else show()}
+function finish(){const xp=5+SE.ok*2;addXp(xp);if(SE.L){const key=SE.L.id+SE.k,pc=Math.round(SE.ok/Math.max(1,SE.tot)*100);S.wrong=S.wrong||{};
+  if(SE.k!=='w')S.done[key]=SE.rev?(SE.wrong.length?Math.max(S.done[key]||0,pc):100):Math.max(S.done[key]||0,pc);
+  if(SE.wrong.length)S.wrong[key]=SE.wrong.map(x=>ser(x,SE.L));else delete S.wrong[key]}save();
+ const pct=SE.tot?Math.round(SE.ok/SE.tot*100):100,min=Math.max(1,Math.round((Date.now()-SE.start)/60000));
+ $('pbar').style.width='100%';$('combo').textContent='';sfx('done');confetti();
+ $('stage').innerHTML=`<div class="done"><div class="big">${pct>=90?'棒':pct>=60?'好':'加油'}</div><h2>${esc(T('doneT')(SE.label))}</h2>
+ <div class="kpis"><div><b>+${xp}</b>XP</div><div><b>${pct}%</b>${esc(T('acc'))}</div><div><b>${min}</b>${esc(T('mins'))}</div></div><p class="note">${esc(pct<60?T('doneLow'):T('doneHi'))}</p></div>`;
+ $('foot').className='foot';$('fb').innerHTML='';const go=$('go');go.textContent=T('finish');go.disabled=false;go.className='go';SE.fin=true}
+
+/* renderers */
+const R={};
+function gramItems(L){const it=[];(L.gram||[]).forEach((g,gi)=>{it.push({t:'gCard',gi,L});shuf(g.qs.map((q,qi)=>({t:'gQ',gi,qi,L}))).forEach(x=>it.push(x))});
+ if((L.gram||[]).length>1)it.push(...shuf(L.gram.flatMap((g,gi)=>g.qs.map((q,qi)=>({t:'gQ',gi,qi,L,mix:1})))).slice(0,4));return it}
+const gFull=q=>q.q.includes('＿')?q.q.replace('＿',q.a):q.a;
+R.gCard=(it,el)=>{const g=it.L.gram[it.gi],en=S.set.lang==='en',parts=seg(g.ex);
+ el.innerHTML=`<div class="q">${esc(T('gNew'))}</div><div class="card intro gcard" style="--c:${it.L.c}"><div class="note">${esc(en?g.ten:g.tid)}</div><div class="pt hz">${esc(g.pt)}</div><p style="margin:0;font-size:17px;line-height:1.55">${esc(en?g.en:g.id)}</p>
+ <div class="ex"><small class="note">${esc(T('gEx'))}</small><div class="prompt" style="margin:4px 0"><span class="exh">${hzText(g.ex)}</span>${spkBtns(g.ex)}</div><div class="py">${esc(g.exp)}</div><div class="m">${esc(en?g.exen:g.exid)}</div></div>${toneKey()}</div>`;
+ $('go').textContent=T('next');setReady(true);say(g.ex)};
+R.gQ=(it,el)=>{const g=it.L.gram[it.gi],q=g.qs[it.qi],en=S.set.lang==='en',os=shuf([q.a,...q.w]),pickS=!q.q.includes('＿'),full=gFull(q);
+ const prompt=pickS?`<p class="note">${esc(en?q.en:q.id)}</p>`:`<div class="gq hz">${esc(q.q).replace('＿','<u>？</u>')}</div><p class="note">${esc(en?q.en:q.id)}</p>`;
+ mcRender(el,esc(pickS?T('gPick'):T('gQ')),prompt,os.map(o=>`<span class="hz" style="font-size:${pickS?19:22}px">${esc(o)}</span>`),os.indexOf(q.a),
+  ok=>{grade(ok,blk(full,'',en?q.en:q.id)+`<span class="fbm"><b class="hz">${esc(g.pt)}</b> · ${esc(en?g.ten:g.tid)}</span>`);say(full)})};
+function mcRender(el,q,promptHtml,opts,ci,onDone,grid){
+ el.innerHTML=`<div class="q">${q}</div>${promptHtml}<div class="opts ${grid?'g2':''}">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>`;
+ let sel=-1;el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(cur.next)return;el.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b));sel=+b.dataset.i;setReady(true);sfx('sel')});
+ cur.check=()=>{const bs=el.querySelectorAll('.opt');bs[ci].classList.add('good');if(sel!==ci)bs[sel].classList.add('bad');onDone(sel===ci)}}
+const blk=(h,p,m)=>{p=p||pyOf(h);return `<span class="fbh">${hz(h,p)}</span>${p?`<span class="fbp">${esc(p)}</span>`:''}${m?`<span class="fbm">${esc(m)}</span>`:''}`};
+const ansLine=w=>blk(w.h,w.p,mean(w));
+R.intro=(it,el)=>{const w=it.w,cs=[...w.h],ss=sylsOf(w.p);
+ el.innerHTML=`<div class="q">${esc(T('newWord'))}</div><div class="card intro"><div class="prompt">${hz(w.h,w.p)}${spkBtns(w.h)}</div><div class="py" style="font-size:22px">${esc(w.p)}</div><div class="m">${esc(mean(w))}</div>
+ ${cs.length>1&&cs.length===ss.length?`<div class="chars">${cs.map((c,i)=>{const d=DICT.get(c);return `<span><span class="hz t${ss[i].t}">${esc(c)}</span>${esc(mark(ss[i].b,ss[i].t))}${d?' · '+esc(mean(d)):''}</span>`}).join('')}</div>`:''}
+ <div class="syl">${ss.map(s=>`<div><small>${esc(mark(s.b,s.t))}</small>${toneSvg(s.t)}<small>tone ${s.t===5?esc(T('neutral')):s.t}</small></div>`).join('')}</div>${toneKey()}</div>`;
+ $('go').textContent=T('next');setReady(true);say(w.h)};
+R.mcMean=(it,el)=>{const w=it.w,os=shuf([w,...distract(w,3,mean,it.L)]);
+ mcRender(el,esc(T('qMean')),`<div class="prompt">${hz(w.h,w.p)}${spkBtns(w.h)}${pyTog()}</div><div class="pyh py" style="margin:-10px 0 14px">${esc(w.p)}</div>`,os.map(o=>esc(mean(o))),os.indexOf(w),ok=>grade(ok,ansLine(w),w));say(w.h)};
+R.mcHanzi=(it,el)=>{const w=it.w,os=shuf([w,...distract(w,3,x=>x.h,it.L)]);
+ mcRender(el,esc(T('qHanzi')),`<div class="prompt"><span style="font-size:26px;font-weight:900">${esc(mean(w))}</span></div>`,os.map(o=>`<span class="hz">${esc(o.h)}</span>`),os.indexOf(w),ok=>{grade(ok,ansLine(w),w);say(w.h)},1)};
+R.listen=(it,el)=>{const w=it.w,os=shuf([w,...distract(w,3,x=>x.h,it.L)]);
+ mcRender(el,esc(T('qListen')),`<div class="prompt">${spkBtns(w.h)}</div>`,os.map(o=>`<span class="hz">${esc(o.h)}</span>`),os.indexOf(w),ok=>grade(ok,ansLine(w),w),1);say(w.h)};
+R.tone=(it,el)=>{const w=it.w,os=shuf([w.p,...toneVariants(w)]);
+ mcRender(el,esc(T('qTone')),`<div class="prompt"><span class="hz" style="font-size:60px">${esc(w.h)}</span>${spkBtns(w.h)}</div><p class="note">${esc(mean(w))}</p>`,os.map(o=>`<span style="font-size:21px">${esc(o)}</span>`),os.indexOf(w.p),ok=>{grade(ok,ansLine(w),w);say(w.h)},1)};
+const rd1=c=>{const x=(CH&&CH[c]||'').split(' ')[0];return x?mark(x.replace(/\d/,''),+(x.match(/\d/)||[5])[0]):''};
+function tilesRender(el,q,promptHtml,tiles,check){
+ el.innerHTML=`<div class="q">${q}</div>${promptHtml}<div class="ans" id="ans"></div><div class="tiles" id="tl">${tiles.map((t,i)=>`<button class="tile" data-i="${i}"><span class="hz">${esc(t.h)}</span>${t.p?`<small class="pyh">${esc(t.p)}</small>`:''}</button>`).join('')}</div>`;
+ const seq=[],ans=$('ans'),tl=$('tl');
+ const draw=()=>{ans.innerHTML=seq.map((i,k)=>`<button class="tile" data-k="${k}"><span class="hz">${esc(tiles[i].h)}</span>${tiles[i].p?`<small class="pyh">${esc(tiles[i].p)}</small>`:''}</button>`).join('');
+  tl.querySelectorAll('.tile').forEach(b=>b.classList.toggle('used',seq.includes(+b.dataset.i)));setReady(seq.length>0)};
+ tl.onclick=e=>{const b=e.target.closest('.tile');if(!b||cur.next||seq.includes(+b.dataset.i))return;seq.push(+b.dataset.i);sfx('sel');say(tiles[+b.dataset.i].h);draw()};
+ ans.onclick=e=>{const b=e.target.closest('.tile');if(!b||cur.next)return;seq.splice(+b.dataset.k,1);sfx('tap');draw()};
+ cur.check=()=>check(seq.map(i=>tiles[i].h).join(''))}
+R.build=(it,el)=>{const w=it.w,cs=[...w.h];const other=shuf(ALL.filter(x=>x.L===w.L&&x.h!==w.h)).flatMap(x=>[...x.h]).filter(c=>!cs.includes(c));
+ const ex=[...new Set(other)].slice(0,Math.max(2,5-cs.length));
+ tilesRender(el,esc(T('qBuild')),`<div class="prompt"><span style="font-size:26px;font-weight:900">${esc(mean(w))}</span>${spkBtns(w.h)}</div>`,shuf(cs.concat(ex)).map(c=>({h:c,p:rd1(c)})),a=>{grade(a===w.h,ansLine(w),w);say(w.h)})};
+R.arrange=(it,el)=>{const s=it.s,toks=s.t.map((t,i)=>({h:t,p:s.p[i]}));const others=shuf(it.L.sent.filter(x=>x!==s).flatMap(x=>x.t.map((t,i)=>({h:t,p:x.p[i]})))).filter(t=>!s.t.includes(t.h));
+ const ex=[];for(const t of others){if(!ex.some(e=>e.h===t.h))ex.push(t);if(ex.length>=2)break}const full=s.t.join('');
+ tilesRender(el,esc(T('qArr')),`<div class="prompt"><span style="font-size:23px;font-weight:900">${esc(mean(s))}</span></div>`,shuf(toks.concat(ex)),a=>{grade(a===full,blk(full,s.p.join(' '),mean(s)));say(full)})};
+R.transMc=(it,el)=>{const s=it.s,full=s.t.join(''),os=shuf([s,...pick(it.L.sent.filter(x=>x!==s),2)]);
+ mcRender(el,esc(T('qTrans')),`<div class="prompt">${hz(full,s.p.join(' '),'s')}${spkBtns(full)}${pyTog()}</div><div class="pyh py" style="margin:-10px 0 14px">${esc(s.p.join(' '))}</div>`,os.map(o=>esc(mean(o))),os.indexOf(s),ok=>grade(ok,blk(full,s.p.join(' '),mean(s))));say(full)};
+R.fill=(it,el)=>{const s=it.s,cand=s.t.map((t,i)=>i).filter(i=>DICT.has(s.t[i])&&[...s.t[i]].every(isH)),bi=cand.length?pick(cand,1)[0]:0,w=DICT.get(s.t[bi])||{h:s.t[bi],p:s.p[bi],id:'',en:''};
+ const os=shuf([w.h,...distract(w,3,x=>x.h,it.L).map(x=>x.h)]),shown=s.t.map((t,i)=>i===bi?'<span style="border-bottom:3px solid var(--red);padding:0 18px">&nbsp;</span>':esc(t)).join('');
+ mcRender(el,esc(T('qFill')),`<div class="prompt"><span class="hz s">${shown}</span></div><p class="note">${esc(mean(s))}</p>`,os.map(o=>`<span class="hz">${esc(o)}</span>`),os.indexOf(w.h),ok=>{grade(ok,blk(s.t.join(''),s.p.join(' '),mean(s)),DICT.get(w.h));say(s.t.join(''))},1)};
+R.match=(it,el)=>{const ws=it.ws;let a=null,left=ws.length,errs=0;
+ el.innerHTML=`<div class="q">${esc(T('qMatch'))}</div><div class="match"><div class="col">${shuf(ws).map(w=>`<button class="opt" data-h="${esc(w.h)}" data-s="l"><span class="hz">${esc(w.h)}</span></button>`).join('')}</div><div class="col">${shuf(ws).map(w=>`<button class="opt" data-h="${esc(w.h)}" data-s="r">${esc(mean(w))}</button>`).join('')}</div></div>`;
+ el.querySelector('.match').onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;if(b.dataset.s==='l')say(b.dataset.h);
+  if(!a||a.dataset.s===b.dataset.s){if(a)a.setAttribute('aria-pressed',false);a=b;b.setAttribute('aria-pressed',true);sfx('sel');return}
+  if(a.dataset.h===b.dataset.h){[a,b].forEach(x=>{x.classList.add('good');fx(x,'pop');x.disabled=true;x.setAttribute('aria-pressed',false)});a=null;sfx('match');if(--left===0){SE.tot++;if(!errs)SE.ok++;feedback(!errs,esc(errs?T('matchBad')(errs):T('matchOk')))}}
+  else{errs++;const x=a;[x,b].forEach(y=>{y.classList.add('bad');fx(y,'shake')});sfx('bad');setTimeout(()=>{[x,b].forEach(y=>{y.classList.remove('bad');y.setAttribute('aria-pressed',false)})},500);a=null}}};
+R.dialogRead=(it,el)=>{const L=it.L;el.innerHTML=`<div class="q">${esc(T('dlgT'))}</div><p class="note">${esc(T('dlgN'))}</p>
+ <div class="row"><button class="ghost" id="playAll">${esc(T('playAll'))}</button><button class="ghost" id="trT">${esc(T('meaning'))}</button></div>
+ ${L.dialog.map(d=>`<div class="bubble ${d.s==='B'?'b':''}" data-say="${esc(d.h)}"><div class="who">${esc(d.s)}</div>${hz(d.h,d.p)}<div class="pyh py" style="font-size:14px">${esc(d.p)}</div><div class="tr" hidden>${esc(mean(d))}</div></div>`).join('')}`;
+ $('trT').onclick=()=>el.querySelectorAll('.tr').forEach(t=>t.hidden=!t.hidden);
+ $('playAll').onclick=async()=>{for(const d of L.dialog){if(!cur||cur.it!==it)break;say(d.h);await new Promise(r=>setTimeout(r,600+[...d.h].length*330/+S.set.rate))}};
+ $('go').textContent=T('next');setReady(true)};
+R.reply=(it,el)=>{const dl=it.L.dialog,d=dl[it.i],prev=dl[it.i-1],others=D.lessons.flatMap(L=>L.dialog).filter(x=>x!==d&&x!==prev);
+ const os=shuf([d,...pick(dl.filter((x,k)=>k!==it.i&&k!==it.i-1),1),...pick(others,1)]);
+ mcRender(el,esc(T('qReply')),`<div class="bubble" data-say="${esc(prev.h)}"><div class="who">${esc(prev.s)}</div>${hz(prev.h,prev.p)}<div class="pyh py" style="font-size:14px">${esc(prev.p)}</div></div>`,
+  os.map(o=>`<span class="hz" style="font-size:21px">${esc(o.h)}</span>`),os.indexOf(d),ok=>{grade(ok,blk(d.h,d.p,mean(d)));say(d.h)});say(prev.h)};
+R.readRead=(it,el)=>{const r=it.r||it.L.reading,parts=seg(r.h);
+ el.innerHTML=`<div class="q">Reading: <span class="hz">${esc(r.title)}</span></div><p class="note">${esc(T('readN'))}</p>
+ <div class="row">${spkBtns(r.h)}<button class="ghost" id="trR">${esc(T('transl'))}</button></div>
+ <div class="card passage hz">${parts.map((x,i)=>x.w?`<span class="w" data-i="${i}">${hz(x.s,x.w.p)}</span>`:[...x.s].map(hzc).join('')).join('')}</div>${toneKey()}
+ <div class="card" id="trBox" hidden style="margin-top:12px"><p style="margin:0">${esc(mean(r))}</p></div>`;
+ $('trR').onclick=()=>{$('trBox').hidden=!$('trBox').hidden};
+ el.querySelector('.passage').onclick=e=>{const s=e.target.closest('.w');if(!s)return;const w=parts[+s.dataset.i].w;el.querySelectorAll('.w.on').forEach(x=>x.classList.remove('on'));s.classList.add('on');say(w.h);
+  const t=$('tip');t.innerHTML=`<span class="hz">${esc(w.h)}</span> ${esc(w.p)}<br>${esc(mean(w))}`;t.hidden=false;const rc=s.getBoundingClientRect();
+  t.style.left=Math.max(8,Math.min(innerWidth-270,rc.left))+'px';t.style.top=(rc.bottom+8)+'px';clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,2600)};
+ $('go').textContent=T('toQ');setReady(true)};
+const big=t=>`<div class="bigplay">${spkBtns(t)}</div>`;
+const sentFull=s=>s.t.join('');
+R.lSent=(it,el)=>{const s=it.s,os=shuf([s,...pick(it.L.sent.filter(x=>x!==s),2)]),f=sentFull(s);
+ mcRender(el,esc(T('qLS')),big(f),os.map(o=>`<span class="hz" style="font-size:22px">${esc(sentFull(o))}</span>`),os.indexOf(s),ok=>grade(ok,blk(f,s.p.join(' '),mean(s))));say(f)};
+R.lMean=(it,el)=>{const s=it.s,os=shuf([s,...pick(it.L.sent.filter(x=>x!==s),2)]),f=sentFull(s);
+ mcRender(el,esc(T('qLM')),big(f),os.map(o=>esc(mean(o))),os.indexOf(s),ok=>grade(ok,blk(f,s.p.join(' '),mean(s))));say(f)};
+const optsH=a=>a.map(o=>`<span class="hz" style="font-size:22px">${esc(o)}</span>`);
+R.lQ=(it,el)=>{const x=it.x,os=shuf([x.ans,...x.w]);
+ mcRender(el,esc(T('qLQ')),big(x.a),optsH(os),os.indexOf(x.ans),ok=>grade(ok,blk(x.a,x.p,S.set.lang==='en'?x.en:x.id)+`${blk(x.ans,'','')}`));say(x.a)};
+R.lP=(it,el)=>{const x=it.x,os=shuf([x.ans,...x.w]);
+ mcRender(el,esc(T('qLP')),big(x.a)+`<div class="prompt" style="margin-bottom:10px"><span class="hz s">${esc(x.q)}</span><button class="spk slow" data-say="${esc(x.q)}" aria-label="Play">${ICON.spk}</button>${pyTog()}</div><div class="pyh py" style="margin:-8px 0 12px">${esc(x.qp)}</div>`,
+  optsH(os),os.indexOf(x.ans),ok=>grade(ok,`${blk(x.ans,'','')}<details style="margin-top:6px"><summary>${esc(T('seeText'))}</summary>${blk(x.a,x.p,S.set.lang==='en'?x.en:x.id)}</details>`));say(x.a)};
+const tseq=ts=>`<span class="tseq">${ts.map(t=>`<span class="t${t}">${toneSvg(t)}${t===5?'·':t}</span>`).join('')}</span>`;
+R.lTone=(it,el)=>{const w=it.w,ss=sylsOf(w.p),cor=ss.map(x=>x.t).join('');const set=new Set([cor]),os=[cor];let g=0;
+ while(os.length<4&&g++<80){const v=ss.map(x=>x.t);const i=Math.random()*v.length|0;let nt;do{nt=1+(Math.random()*4|0)}while(nt===v[i]);v[i]=nt;if(v.length>1&&Math.random()<.35){const j=Math.random()*v.length|0;v[j]=1+(Math.random()*4|0)}const k=v.join('');if(!set.has(k)){set.add(k);os.push(k)}}
+ const o2=shuf(os),has33=/33/.test(cor);
+ mcRender(el,esc(T('qLT')),big(w.h)+`<p class="center note">${ss.length} ${S.set.lang==='en'?(ss.length>1?'syllables':'syllable'):'suku kata'}${has33?'<br>'+esc(T('hint3')):''}</p>`,o2.map(k=>tseq([...k].map(Number))),o2.indexOf(cor),ok=>grade(ok,ansLine(w),w),1);say(w.h)};
+R.lPara=(it,el)=>{const q=it.q,os=shuf([q.a,...q.w]),r=it.L.reading;
+ mcRender(el,esc(T('qLP')),big(r.h)+`<p class="hz" style="font-size:22px;font-weight:700;margin:0 0 4px">${esc(q.q)}</p>${S.set.lang==='id'?`<p class="note">${esc(q.qid)}</p>`:''}`,
+  os.map(o=>`<span class="hz" style="font-size:22px">${esc(o)}</span>`),os.indexOf(q.a),ok=>{const w=DICT.get(q.a);grade(ok,blk(q.a,w?w.p:'',w?mean(w):'')+`<details style="margin-top:6px"><summary>${esc(T('seeText'))}</summary><span class="hz" style="font-size:17px">${esc(r.h)}</span></details>`)})};
+R.readShort=(it,el)=>{const x=it.x,os=shuf([x.ans,...x.w]),parts=seg(x.a);
+ mcRender(el,esc(T('shortR')),`<div class="card passage hz" style="font-size:22px;margin-bottom:14px">${hzText(x.a)}</div>${toneKey()}<div class="prompt" style="margin-bottom:10px"><span class="hz s">${esc(x.q)}</span>${spkBtns(x.a)}</div>`,
+  optsH(os),os.indexOf(x.ans),ok=>grade(ok,`${blk(x.ans,'','')}<span class="fbm">${esc(S.set.lang==='en'?x.en:x.id)}</span>`))};
+R.readQ=(it,el)=>{const q=it.q,os=shuf([q.a,...q.w]),r=it.r||it.L.reading;
+ mcRender(el,`<span class="hz">${esc(q.q)}</span>`,`${S.set.lang==='id'?`<p class="note">${esc(q.qid)}</p>`:''}<details class="card" style="margin-bottom:14px"><summary>${esc(T('seeText'))}</summary><div class="hz" style="font-size:19px;line-height:1.8;margin-top:8px">${esc(r.h)}</div></details>`,
+  os.map(o=>`<span class="hz" style="font-size:22px">${esc(o)}</span>`),os.indexOf(q.a),ok=>{const w=DICT.get(q.a);grade(ok,blk(q.a,w?w.p:'',w?mean(w):''))})};
+
+/* speaking + tone check */
+function toneSvg(t){const P={1:'M4 6 L40 6',2:'M4 18 L40 4',3:'M4 12 L18 26 L40 8',4:'M4 4 L40 26'}[t];
+ return `<svg viewBox="0 0 44 30" aria-hidden="true"><path d="M2 2H42M2 15H42M2 28H42" stroke="currentColor" stroke-opacity=".15"/>${P?`<path d="${P}" class="t${t}" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round"/>`:'<circle cx="22" cy="20" r="4" class="t5" fill="currentColor"/>'}</svg>`}
+let dict=null,onP=null,onF=null,onS=null,micOn=false;
+function srShim(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;let r=null,fin='';const h={};
+ return{onPartial(f){h.p=f},onFinal(f){h.f=f},onState(f){h.s=f},
+  start(){return new Promise((res,rej)=>{try{r=new SR();r.lang='zh-TW';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;fin='';
+   r.onstart=()=>{h.s&&h.s({state:'listening'});res()};
+   r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else it+=t}h.p&&h.p({text:fin+it})};
+   r.onerror=e=>rej({code:(e.error==='not-allowed'||e.error==='service-not-allowed')?'not_granted':e.error});
+   r.onend=()=>{if(fin)h.f&&h.f({text:fin});h.s&&h.s({state:'idle'})};r.start()}catch(e){rej({code:'error'})}})},
+  stop(){try{r&&r.stop()}catch(e){}return Promise.resolve()}}}
+function bindDict(d){dict=d;d.onPartial(x=>onP&&onP(x.text));d.onFinal(x=>onF&&onF(x.text));d.onState(x=>onS&&onS(x))}
+{const sh=srShim();if(sh)bindDict(sh)}
+(async()=>{try{const d=await window.claude?.use?.('dictation');if(d)bindDict(d)}catch(e){}})();
+function stopMic(){if(dict&&micOn){try{dict.stop()}catch(e){}}micOn=false;onP=onF=onS=null}
+function compare(target,tp,heard){const TC=[...target].filter(isH);let TS=sylsOf(tp);
+ if(TS.length!==TC.length)TS=TC.map(c=>{const r=(CH&&CH[c]||'').split(' ')[0]||'';return{b:r.replace(/\d/,''),t:+(r.match(/\d/)||[5])[0]}});
+ const HC=[...heard].filter(isH),HR=HC.map(c=>(CH&&CH[c]?CH[c].split(' '):[]).map(x=>({b:x.replace(/\d/,''),t:+(x.match(/\d/)||[5])[0]})));
+ const n=TC.length,m=HC.length,sc=(i,j)=>HC[j]===TC[i]?3:HR[j].some(r=>r.b===TS[i].b)?2:0;
+ const dp=Array.from({length:n+1},()=>Array(m+1).fill(0));for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)dp[i][j]=Math.max(dp[i-1][j],dp[i][j-1],dp[i-1][j-1]+sc(i-1,j-1));
+ const res=TC.map((c,i)=>({c,s:TS[i],st:'miss'}));let i=n,j=m;
+ while(i>0&&j>0){const v=sc(i-1,j-1);if(v&&dp[i][j]===dp[i-1][j-1]+v){const t=TS[i-1];
+   if(v===3||t.t===5||HR[j-1].some(r=>r.b===t.b&&r.t===t.t))res[i-1].st='ok';else{res[i-1].st='tone';res[i-1].ht=(HR[j-1].find(r=>r.b===t.b)||{}).t}i--;j--}
+  else if(dp[i][j]===dp[i-1][j])i--;else j--}
+ return res}
+R.speak=(it,el)=>{const ss=sylsOf(it.p),cs=[...it.h].filter(isH),showSyl=cs.length<=12,m=it.w||it.s;
+ el.innerHTML=`<div class="q">${esc(T('qSpeak'))}</div><div class="prompt" style="justify-content:center">${hz(it.h,it.p,cs.length>4?'s':'')}${spkBtns(it.h)}</div>
+ <div class="center py" style="margin-top:-8px">${esc(it.p)}</div>${m?`<p class="center note">${esc(mean(m))}</p>`:''}
+ ${showSyl&&ss.length===cs.length?`<div class="syl" id="syl">${cs.map((c,i)=>`<div><span class="hz t${ss[i].t}">${esc(c)}</span>${toneSvg(ss[i].t)}<small>${esc(mark(ss[i].b,ss[i].t))}</small></div>`).join('')}</div>`:'<div id="syl"></div>'}
+ <button class="mic" id="mic" aria-label="Mic">${ICON.mic}</button><div class="heard" id="heard">${esc(T('micTap'))}</div><div id="selfEval"></div>
+ <div class="center" style="margin-top:10px"><button class="ghost" id="skipSp">${esc(T('cantSpeak'))}</button></div>`;
+ $('go').textContent=T('skip');setReady(true);cur.check=()=>{cur.next=true;advance()};$('skipSp').onclick=()=>{cur.next=true;advance()};
+ let heard='',live='',done=false;
+ const evalNow=()=>{if(done)return;done=true;micOn=false;$('mic').classList.remove('on');const text=(heard||live).trim();
+  if(!text){done=false;$('heard').textContent=T('noSound');return}
+  if(![...text].some(isH)){done=false;$('heard').textContent=T('notZh')(text);sfx('bad');return}
+  const r=compare(it.h,it.p,text),pct=Math.round(r.filter(x=>x.st==='ok').length/r.length*100);
+  $('heard').innerHTML=`${esc(T('heard'))}: <span class="hz" style="font-size:20px">${esc(text)}</span>`;
+  if(showSyl)$('syl').innerHTML=r.map(x=>`<div class="${x.st}"><span class="hz">${esc(x.c)}</span>${toneSvg(x.s.t)}<small>${esc(mark(x.s.b,x.s.t))}</small><small>${x.st==='ok'?esc(T('fit')):x.st==='tone'?`${esc(T('you'))}: ${esc(mark(x.s.b,x.ht||5))}`:esc(T('notHeard'))}</small></div>`).join('');
+  const tones=r.filter(x=>x.st==='tone'),ok=pct>=80;SE.tot++;if(ok){SE.ok++;if(it.w)S.seen[it.w.h]=(S.seen[it.w.h]||0)+1}
+  feedback(ok,esc(T('score')(pct))+(tones.length?`${esc(T('fixTone'))}: ${tones.map(x=>`${esc(x.c)} ${esc(T('should'))} ${esc(mark(x.s.b,x.s.t))} (tone ${x.s.t}), ${esc(T('soundsLike'))} ${x.ht||'?'}`).join('; ')}.`:esc(ok?T('toneOk'):T('missSyl')))+` <button class="ghost" id="again" style="min-height:38px;padding:4px 10px">${esc(T('again'))}</button>`);
+  $('again').onclick=()=>{SE.tot--;if(ok)SE.ok--;show()}};
+ $('mic').onclick=async()=>{
+  if(micOn){micOn=false;try{await dict.stop()}catch(e){}setTimeout(evalNow,300);return}
+  if(!dict){selfMode();return}
+  heard='';live='';done=false;onP=t=>{live=t;$('heard').innerHTML=`<span class="hz">${esc(heard+t)}</span>`};onF=t=>{heard+=t;live=''};
+  onS=x=>{if(x.state==='listening'){micOn=true;$('mic').classList.add('on')}else if(x.state==='idle'){$('mic').classList.remove('on');if(micOn||heard||live){micOn=false;setTimeout(evalNow,200)}}};
+  dict.start().then(()=>{micOn=true;$('mic').classList.add('on');$('heard').textContent=T('listening')}).catch(e=>{const c=e&&(e.code||e.message)||'';if(/not_granted/.test(c)){dict=null;selfMode()}else $('heard').textContent=T('micRetry')})};
+ function selfMode(){$('heard').textContent=T('selfMode');
+  $('selfEval').innerHTML=`<div class="center" style="margin-top:10px"><button class="ghost" id="sY">${esc(T('selfY'))}</button> <button class="ghost" id="sN">${esc(T('selfN'))}</button></div>`;
+  $('sY').onclick=()=>{SE.tot++;SE.ok++;feedback(true,esc(T('selfYm')))};$('sN').onclick=()=>{SE.tot++;feedback(false,esc(T('selfNm')));if(it.w){S.mis[it.w.h]=(S.mis[it.w.h]||0)+1;save()}}}
+ say(it.h)};
+
+/* flashcards */
+function choose(title,note,opts){$('chT').textContent=title;$('chN').textContent=note;
+ $('chB').innerHTML=opts.map((o,i)=>`<button data-i="${i}" class="press">${esc(o[0])}<small>${esc(o[1])}</small></button>`).join('');
+ $('chB').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;$('choice').close();opts[+b.dataset.i][2]()};$('choice').showModal()}
+function flash(words,title,color,full){FC={all:full||words,deck:shuf(words),i:0,known:0,title,color};SE={fc:1,label:title,items:[],i:0,ok:0,tot:0,combo:0};openSession();$('foot').hidden=true;$('combo').textContent='';fcShow()}
+function fcShow(){const st=$('stage');if(FC.i>=FC.deck.length){$('pbar').style.width='100%';sfx('done');confetti();save();const unk=FC.deck.filter(w=>!S.known[w.h]);
+  st.innerHTML=`<div class="done"><div class="big">卡</div><h2>${esc(T('fcDone'))}</h2><p class="note">${esc(T('fcSum')(FC.known,FC.deck.length))}</p><div class="row" style="justify-content:center">${unk.length?`<button class="go" id="fcA" style="margin:0">${esc(T('fcAgain'))} (${unk.length})</button>`:''}<button class="ghost" id="fcB">${esc(T('fcAll'))}</button></div></div>`;
+  if(unk.length)$('fcA').onclick=()=>flash(unk,FC.title,FC.color,FC.all);$('fcB').onclick=()=>flash(FC.all,FC.title,FC.color);return}
+ const w=FC.deck[FC.i];$('pbar').style.width=(FC.i/FC.deck.length*100)+'%';
+ st.innerHTML=`<div class="fcmeta"><span>${esc(FC.title)}</span><span>${esc(T('fcProg')(FC.i+1,FC.deck.length))} · ${esc(T('fcKnown')(FC.all.filter(x=>S.known[x.h]).length+'/'+FC.all.length))}</span></div>
+ <div class="fc-wrap" style="--c:${FC.color}"><div class="fc" id="fc" role="button" tabindex="0" aria-label="${esc(T('fcFront'))}">
+  <div class="face front"><span class="hz">${esc(w.h)}</span><span class="hint">${esc(T('fcFront'))}</span></div>
+  <div class="face back">${hz(w.h,w.p)}<div class="py" style="font-size:22px">${esc(w.p)}</div><div class="m">${esc(mean(w))}</div><div class="row" style="justify-content:center">${spkBtns(w.h)}</div></div>
+ </div></div>
+ <div class="fcbtns"><button class="no" id="fcNo">${esc(T('fcNo'))}</button><button class="yes" id="fcYes">${esc(T('fcYes'))}</button></div>`;
+ $('fc').onclick=e=>{if(!e.target.closest('[data-say]'))fcFlip()};$('fcNo').onclick=()=>fcMark(0);$('fcYes').onclick=()=>fcMark(1)}
+function fcFlip(){const c=$('fc');if(!c)return;c.classList.toggle('flip');sfx('flip');if(c.classList.contains('flip'))say(FC.deck[FC.i].h)}
+function fcMark(k){if(!FC||FC.i>=FC.deck.length)return;const w=FC.deck[FC.i];if(k){S.known[w.h]=1;FC.known++;S.seen[w.h]=S.seen[w.h]||1;sfx('ok')}else{delete S.known[w.h];sfx('bad');fx($('fc'),'shake')}
+ FC.i++;setTimeout(fcShow,k?120:300)}
+}
+</script>
+</body>
+</html>
